@@ -47,11 +47,15 @@
         </button>
         <aside class="admin-sidebar">
             <div class="admin-sidebar-header">
-                @php $title = setting('general.site_name'); @endphp
+                @php
+                    $ftitle = setting('general.site_name');
+                    $title = config('admin.menuTitle', $ftitle);
+                    $subTitle = config('admin.menuSubtitle', 'Painel Administrativo');
+                @endphp
                 <h2>
                     <a href="{{ route('home') }}">{{ $title }}</a>
                 </h2>
-                <p>Painel Administrativo</p>
+                <p>{{ $subTitle }}</p>
 
                 <x-hook name="admin.menu_header" desc="No header do menu" />
             </div>

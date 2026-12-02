@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.28.1] 2026-11-19
+
+### Fixed
+- Preserve search agora ignora parametros na URL que não pertençam ao form de busca
+- Geração do link simbólico para plugins corrigida
+
+### Changed
+- Menu admin agora usa title e subtitle do config/admin: 'admin.menuTitle' e 'admin.menuSubtitle'
+
 ## [2.28.0] 2026-11-15
 
 ### Changed

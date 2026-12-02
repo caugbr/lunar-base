@@ -123,7 +123,8 @@ class PluginController extends Controller
      */
     protected function setPluginAssetLink(Plugin $plugin, bool $enable): void
     {
-        $pluginIdentifier = Str::slug($plugin->slug ?? $plugin->name);
+        $rawIdentifier = $plugin->slug ?: $plugin->name;
+        $pluginIdentifier = Str::slug(Str::kebab($rawIdentifier));
 
         if ($enable) {
             // Garante que o link será criado.

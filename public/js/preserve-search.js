@@ -1,5 +1,4 @@
-
-// // Preservar parametros de busca ao navegar
+// Preservar parametros de busca ao navegar
 (function() {
     const path = window.location.pathname;
     const key  = `filters_${path.replace(/\//g, '_')}`;
@@ -22,21 +21,25 @@
     if (params.toString()) {
         document.addEventListener('DOMContentLoaded', () => {
             const form = document.querySelector('.admin-filters');
-            if (form.hasAttribute('data-ignore-preserve')) {
-                localStorage.removeItem(key);
-                return;
-            }
-            if (form) {
+            if (!form) return;
+
+            // Ignora inputs hidden (ex: view_mode, _token, etc.)
+            const elems = form.querySelectorAll('input:not([type="hidden"]), select, textarea');
+            const names = Array.from(elems).map(el => el.name).filter(Boolean);
+
+            const newParams = new URLSearchParams();
+            params.forEach((value, paramKey) => {
+                if (names.includes(paramKey)) {
+                    newParams.append(paramKey, value);
+                }
+            });
+
+            // Só marca como buscado e salva se houver algum filtro real do formulário
+            if (newParams.toString()) {
                 form.classList.add('searched');
-                const elems = form.querySelectorAll('input, select, textarea');
-                const names = Array.from(elems).map(el => el.name).filter(Boolean);
-                const newParams = new URLSearchParams();
-                params.forEach((value, key) => {
-                    if(names.includes(key)) {
-                        newParams.append(key, value);
-                    }
-                });
                 localStorage.setItem(key, newParams.toString());
+            } else {
+                localStorage.removeItem(key);
             }
         });
     } else if (localStorage.getItem(key)) {
