@@ -68,21 +68,24 @@
         //     $currentRole = auth()->user()->role;
         // }
         $hiddenItems = config('admin.hideMenuItems', []);
-        $hiddenForUser = [];
+        // $hiddenForUser = [];
 
-        if (!empty($hiddenItems) && $user) {
-            $userRoles = $user->getRoleSlugs();
+        // if (!empty($hiddenItems) && $user) {
+        //     $userRoles = $user->getRoleSlugs();
 
-            if (count($userRoles) === 1) {
-                $hiddenForUser = $hiddenItems[$userRoles[0]] ?? [];
-            } elseif (count($userRoles) > 1) {
-                $roleHiddenLists = array_map(
-                    fn ($role) => $hiddenItems[$role] ?? [],
-                    $userRoles
-                );
-                $hiddenForUser = array_values(array_intersect(...$roleHiddenLists));
-            }
-        }
+        //     if (count($userRoles) === 1) {
+        //         $hiddenForUser = $hiddenItems[$userRoles[0]] ?? [];
+        //     } elseif (count($userRoles) > 1) {
+        //         $roleHiddenLists = array_map(
+        //             fn ($role) => $hiddenItems[$role] ?? [],
+        //             $userRoles
+        //         );
+        //         $hiddenForUser = array_values(array_intersect(...$roleHiddenLists));
+        //     }
+        // }
+        $hiddenForUser = ($user && $user->activeRole())
+            ? ($hiddenItems[$user->activeRole()] ?? [])
+            : [];
 
         $injectedSections = \App\Support\AdminMenu::getInjectedSections();
         $injectedItems = \App\Support\AdminMenu::getInjectedItems();

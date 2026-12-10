@@ -3,6 +3,35 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
+// if (! function_exists('addRole')) {
+//     /**
+//      * Registra ou atualiza um papel (Role) no sistema.
+//      *
+//      * @param string $slug        Slug único (ex: 'coordinator')
+//      * @param string $name        Nome legível (ex: 'Coordenador')
+//      * @param string $description Descrição do papel
+//      * @param array  $permissions Lista inicial de permissões (opcional)
+//      * @param string $badgeColor  Cor para os badges na admin (opcional)
+//      * @return void
+//      */
+//     function addRole(string $slug, string $name, string $description = '', array $permissions = [], ?string $badgeColor = null): void
+//     {
+//         $roleData = [
+//             'name'        => $name,
+//             'description' => $description,
+//         ];
+
+//         if ($badgeColor) {
+//             $roleData['badge_color'] = $badgeColor;
+//         }
+
+//         config(["rolesPermissions.roles.{$slug}" => $roleData]);
+
+//         if (! empty($permissions)) {
+//             assignPermissionsToRole($slug, $permissions);
+//         }
+//     }
+// }
 if (! function_exists('addRole')) {
     /**
      * Registra ou atualiza um papel (Role) no sistema.
@@ -12,13 +41,21 @@ if (! function_exists('addRole')) {
      * @param string $description Descrição do papel
      * @param array  $permissions Lista inicial de permissões (opcional)
      * @param string $badgeColor  Cor para os badges na admin (opcional)
+     * @param int    $priority    Prioridade do role em casos com mais de um (opcional)
      * @return void
      */
-    function addRole(string $slug, string $name, string $description = '', array $permissions = [], ?string $badgeColor = null): void
-    {
+    function addRole(
+        string $slug,
+        string $name,
+        string $description = '',
+        array $permissions = [],
+        ?string $badgeColor = null,
+        int $priority = 30
+    ): void {
         $roleData = [
             'name'        => $name,
             'description' => $description,
+            'priority'    => $priority,
         ];
 
         if ($badgeColor) {

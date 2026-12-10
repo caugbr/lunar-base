@@ -108,7 +108,7 @@ class UserController extends Controller
         $newRoles = array_values(array_unique($validated['roles']));
 
         // Proteção para o usuário logado não remover o próprio acesso de Administrador
-        if ($user->id === auth()->id() && $user->hasRole('admin') && !in_array('admin', $newRoles, true)) {
+        if ($user->id === auth()->id() && $user->hasAssignedRole('admin') && !in_array('admin', $newRoles, true)) {
             return redirect()->back()
                 ->withInput()
                 ->withErrors(['roles' => 'Você não pode remover o seu próprio papel de Administrador.']);

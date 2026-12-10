@@ -218,4 +218,8 @@ Route::middleware($middlewares)->prefix('admin')->name('admin.')->group(function
         Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
         Route::post('settings', [SettingController::class, 'update'])->name('settings.update');
     });
+
+    // Switch roles
+    Route::post('/active-role/switch', [\App\Http\Controllers\Admin\ActiveRoleController::class, 'switch'])
+        ->name('active-role.switch');
 });

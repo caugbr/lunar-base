@@ -164,7 +164,7 @@ class AppServiceProvider extends ServiceProvider
                 ->filter(function ($notice) use ($user) {
                     if ($notice->target_type === 'all') return true;
                     // if ($notice->target_type === 'roles') return in_array($user->role, $notice->target_values ?? [], true);
-                    if ($notice->target_type === 'roles') return $user->hasRole($notice->target_values ?? []);
+                    if ($notice->target_type === 'roles') return $user->hasAssignedRole($notice->target_values ?? []);
                     if ($notice->target_type === 'users') return in_array($user->id, $notice->target_values ?? [], true);
                     return false;
                 });
@@ -185,6 +185,11 @@ class AppServiceProvider extends ServiceProvider
         });
 
         $this->loadAddonsHelpers();
+
+        // Switch roles
+        \App\Support\HookManager::register('admin.header_user_start', function () {
+            return view('admin.partials.role-switcher')->render();
+        }, 'Core Role Switcher');
     }
 
     protected function loadAddonsHelpers(): void

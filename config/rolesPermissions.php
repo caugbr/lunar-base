@@ -136,24 +136,29 @@ return [
     */
     'roles' => [
         'admin' => [
-            'name' => 'Administrador',
-            'description' => 'Acesso total ao sistema. Gerencia usuários, configurações e tem visibilidade completa.'
+            'name'        => 'Administrador',
+            'description' => 'Acesso total ao sistema. Gerencia usuários, configurações e tem visibilidade completa.',
+            'priority'    => 100,
         ],
         'editor' => [
-            'name' => 'Editor',
-            'description' => 'Gerencia publicações, mídias, taxonomias e edita páginas e posts de qualquer autor.'
+            'name'        => 'Editor',
+            'description' => 'Gerencia publicações, mídias, taxonomias e edita páginas e posts de qualquer autor.',
+            'priority'    => 70,
         ],
         'author' => [
-            'name' => 'Autor',
-            'description' => 'Gerencia publicações, mídias e páginas de sua autoria, além de gerenciar termos e categorias.'
+            'name'        => 'Autor',
+            'description' => 'Gerencia publicações, mídias e páginas de sua autoria, além de gerenciar termos e categorias.',
+            'priority'    => 50,
         ],
         'subscriber' => [
-            'name' => 'Assinante',
-            'description' => 'Acesso básico somente para visualização do painel e edição do próprio perfil.'
+            'name'        => 'Assinante',
+            'description' => 'Acesso básico somente para visualização do painel e edição do próprio perfil.',
+            'priority'    => 10,
         ],
         'guest' => [
-            'name' => 'Visitante',
-            'description' => 'Acesso somente ao frontend.'
+            'name'        => 'Visitante',
+            'description' => 'Acesso somente ao frontend.',
+            'priority'    => 0,
         ],
     ],
 

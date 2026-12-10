@@ -47,22 +47,22 @@ class User extends Authenticatable implements MustVerifyEmail
         return !empty($this->role) ? [$this->role] : [];
     }
 
-    public function hasRole(string|array $roles): bool
-    {
-        if (is_string($roles)) {
-            $roles = array_map('trim', explode(',', $roles));
-        }
+    // public function hasRole(string|array $roles): bool
+    // {
+    //     if (is_string($roles)) {
+    //         $roles = array_map('trim', explode(',', $roles));
+    //     }
 
-        $userRoles = $this->getRoleSlugs();
+    //     $userRoles = $this->getRoleSlugs();
 
-        foreach ($roles as $role) {
-            if (in_array($role, $userRoles, true)) {
-                return true;
-            }
-        }
+    //     foreach ($roles as $role) {
+    //         if (in_array($role, $userRoles, true)) {
+    //             return true;
+    //         }
+    //     }
 
-        return false;
-    }
+    //     return false;
+    // }
 
     public function hasAllRoles(array $roles): bool
     {
@@ -128,20 +128,128 @@ class User extends Authenticatable implements MustVerifyEmail
         });
     }
 
+    // public function getPermissionsAttribute(): array
+    // {
+    //     $config = config('rolesPermissions');
+
+    //     if ($this->hasRole('admin')) {
+    //         return array_keys(array_merge(...array_values($config['permissionGroups'] ?? [])));
+    //     }
+
+    //     $permissions = [];
+    //     foreach ($this->getRoleSlugs() as $role) {
+    //         $permissions = array_merge($permissions, $config['permissionsByRole'][$role] ?? []);
+    //     }
+
+    //     return array_values(array_unique($permissions));
+    // }
+
+    /**
+     * Retorna o papel padrão (maior prioridade entre os papéis do usuário no banco).
+     */
+    public function getDefaultRole(): ?string
+    {
+        $userRoles = $this->getRoleSlugs();
+
+        if (empty($userRoles)) {
+            return null;
+        }
+
+        if (count($userRoles) === 1) {
+            return $userRoles[0];
+        }
+
+        $definedRoles = config('rolesPermissions.roles', []);
+
+        usort($userRoles, function (string $a, string $b) use ($definedRoles) {
+            $prioA = (int) ($definedRoles[$a]['priority'] ?? 30);
+            $prioB = (int) ($definedRoles[$b]['priority'] ?? 30);
+
+            return $prioB <=> $prioA;
+        });
+
+        return $userRoles[0];
+    }
+
+    /**
+     * Retorna o papel ativo na sessão atual (com trava para nunca vazar sessão para outro User).
+     */
+    public function activeRole(): ?string
+    {
+        $userRoles = $this->getRoleSlugs();
+
+        if (empty($userRoles)) {
+            return null;
+        }
+
+        if (count($userRoles) === 1) {
+            return $userRoles[0];
+        }
+
+        if (!app()->runningInConsole() && auth()->check() && (int) $this->id === (int) auth()->id()) {
+            $sessionRole = session('active_role');
+            if (is_string($sessionRole) && in_array($sessionRole, $userRoles, true)) {
+                return $sessionRole;
+            }
+        }
+
+        return $this->getDefaultRole();
+    }
+
+    /**
+     * Verifica se o PAPEL ATIVO NO MOMENTO corresponde a um dos roles informados.
+     */
+    public function hasRole(string|array $roles): bool
+    {
+        $activeRole = $this->activeRole();
+        if (!$activeRole) {
+            return false;
+        }
+
+        if (is_string($roles)) {
+            $roles = array_map('trim', explode(',', $roles));
+        }
+
+        return in_array($activeRole, $roles, true);
+    }
+
+    /**
+     * Verifica se o usuário POSSUI o(s) role(s) no banco (independente do papel ativo na sessão).
+     */
+    public function hasAssignedRole(string|array $roles): bool
+    {
+        if (is_string($roles)) {
+            $roles = array_map('trim', explode(',', $roles));
+        }
+
+        $userRoles = $this->getRoleSlugs();
+
+        foreach ($roles as $role) {
+            if (in_array($role, $userRoles, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Permissões passam a refletir estritamente o papel ativo no momento.
+     */
     public function getPermissionsAttribute(): array
     {
+        $activeRole = $this->activeRole();
+        if (!$activeRole) {
+            return [];
+        }
+
         $config = config('rolesPermissions');
 
-        if ($this->hasRole('admin')) {
+        if ($activeRole === 'admin') {
             return array_keys(array_merge(...array_values($config['permissionGroups'] ?? [])));
         }
 
-        $permissions = [];
-        foreach ($this->getRoleSlugs() as $role) {
-            $permissions = array_merge($permissions, $config['permissionsByRole'][$role] ?? []);
-        }
-
-        return array_values(array_unique($permissions));
+        return $config['permissionsByRole'][$activeRole] ?? [];
     }
 
     public function hasPermission(string|array $permissions): bool
