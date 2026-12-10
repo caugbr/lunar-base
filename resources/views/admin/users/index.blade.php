@@ -59,10 +59,21 @@
                     <td>{{ $user->id }}</td>
                     <td>{{ $user->name }}</td>
                     <td>{{ $user->email }}</td>
-                    <td>
+                    {{-- <td>
                         <span class="admin-badge admin-badge-{{ strtolower($user->role) }}">
                             {{ $user->role }}
                         </span>
+                    </td> --}}
+                    <td>
+                        <div style="display: inline-flex; flex-wrap: wrap; gap: 4px;">
+                            @forelse($user->getRoleSlugs() as $roleSlug)
+                                <span class="admin-badge admin-badge-{{ strtolower($roleSlug) }}">
+                                    {{ $roles[$roleSlug]['name'] ?? $roleSlug }}
+                                </span>
+                            @empty
+                                <span style="color: #94a3b8;">—</span>
+                            @endforelse
+                        </div>
                     </td>
                     <td>{{ $user->created_at->format('d/m/Y') }}</td>
                     <td class="admin-actions">

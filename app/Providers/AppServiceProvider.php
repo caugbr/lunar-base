@@ -16,6 +16,8 @@ use Illuminate\Notifications\Messages\MailMessage; // Adicionado
 use App\Services\AssetManager;
 use App\Services\ContentLockService;
 use App\Models\AdminNotice;
+use App\Models\Plugin;
+use App\Services\AddonDependencyService;
 // use Illuminate\Support\Facades\Event;
 // use Illuminate\Routing\Events\RouteMatched;
 
@@ -84,6 +86,36 @@ class AppServiceProvider extends ServiceProvider
             addFilter('heartbeat_pulse', function ($response, $clientData, $user) {
                 return ContentLockService::handleHeartbeat($response, $clientData, $user);
             });
+
+
+            // Check plugin / theme dependencies
+            addFilter('plugin_activation', function ($canActivate, Plugin $plugin) {
+                if ($canActivate === false) {
+                    return false;
+                }
+
+                $missing = app(AddonDependencyService::class)->getPluginComposerDependencies($plugin);
+
+                return empty($missing);
+            });
+
+            addFilter('plugin_activation_blocked_msg', function ($message, Plugin $plugin) {
+                $service = app(AddonDependencyService::class);
+                $missing = $service->getPluginComposerDependencies($plugin);
+
+                // Se o bloqueio não foi por pacote Composer, mantém a mensagem original/de outros filtros
+                if (empty($missing)) {
+                    return $message;
+                }
+
+                $command = $service->buildComposerCommand($missing);
+
+                return view('admin.addons.partials.composer-blocked-alert', [
+                    'plugin'  => $plugin,
+                    'missing' => $missing,
+                    'command' => $command,
+                ])->render();
+            });
         }
 
         // Diretivas Blade estilo WordPress
@@ -131,7 +163,8 @@ class AppServiceProvider extends ServiceProvider
                 ->get()
                 ->filter(function ($notice) use ($user) {
                     if ($notice->target_type === 'all') return true;
-                    if ($notice->target_type === 'roles') return in_array($user->role, $notice->target_values ?? [], true);
+                    // if ($notice->target_type === 'roles') return in_array($user->role, $notice->target_values ?? [], true);
+                    if ($notice->target_type === 'roles') return $user->hasRole($notice->target_values ?? []);
                     if ($notice->target_type === 'users') return in_array($user->id, $notice->target_values ?? [], true);
                     return false;
                 });

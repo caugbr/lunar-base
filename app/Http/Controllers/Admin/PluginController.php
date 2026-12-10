@@ -63,6 +63,14 @@ class PluginController extends Controller
     {
         $targetState = ! $plugin->is_active;
 
+        if ($targetState) {
+            $ok = applyFilters('plugin_activation', true, $plugin);
+            if ($ok === false) {
+                $message = applyFilters('plugin_activation_blocked_msg', "O plugin '{$plugin->name}' teve sua instalação cancelada!", $plugin);
+                return back()->with('warning', $message);
+            }
+        }
+
         $plugin->update([
             'is_active' => $targetState
         ]);
@@ -71,10 +79,10 @@ class PluginController extends Controller
 
         if ($plugin->is_active) {
             // Ao ativar um plugin
-            doAction('plugin_activation', $plugin);
+            doAction('plugin_activated', $plugin);
         } else {
             // Ao desativar um plugin
-            doAction('plugin_deactivation', $plugin);
+            doAction('plugin_deactivated', $plugin);
         }
 
         $status = $plugin->is_active ? 'ativado' : 'desativado';

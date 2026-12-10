@@ -151,6 +151,10 @@ return [
             'name' => 'Assinante',
             'description' => 'Acesso básico somente para visualização do painel e edição do próprio perfil.'
         ],
+        'guest' => [
+            'name' => 'Visitante',
+            'description' => 'Acesso somente ao frontend.'
+        ],
     ],
 
     /*

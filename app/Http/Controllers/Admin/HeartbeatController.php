@@ -22,6 +22,7 @@ class HeartbeatController extends Controller
                 'status'  => true,
                 'user_id' => $user->id,
                 'name'    => $user->name,
+                'csrf_token' => csrf_token()
             ],
             'server_time' => now()->toIso8601String(),
         ];

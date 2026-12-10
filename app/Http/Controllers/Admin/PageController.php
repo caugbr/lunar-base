@@ -59,7 +59,7 @@ class PageController extends Controller
         $namespaces = $this->getNamespaces();
 
         $authors = $user->hasPermission('manage-pages')
-            ? User::whereIn('role', ['admin', 'editor', 'author'])->orderBy('name')->get()
+            ? User::withPermission(['manage-pages', 'manage-own-pages'])->orderBy('name')->get()
             : collect([$user]);
 
         return view('admin.pages.index', compact('pages', 'namespaces', 'authors', 'counts', 'isTrash'));
@@ -130,7 +130,7 @@ class PageController extends Controller
         $user = auth()->user();
 
         $users = $user->hasPermission('manage-pages')
-            ? User::whereIn('role', ['admin', 'editor', 'author'])->orderBy('name')->get()
+            ? User::withPermission(['manage-pages', 'manage-own-pages'])->orderBy('name')->get()
             : collect([$user]);
 
         $currentUserId = $user->id;
@@ -224,7 +224,7 @@ class PageController extends Controller
         $user = auth()->user();
 
         $users = $user->hasPermission('manage-pages')
-            ? User::whereIn('role', ['admin', 'editor', 'author'])->orderBy('name')->get()
+            ? User::withPermission(['manage-pages', 'manage-own-pages'])->orderBy('name')->get()
             : collect([$page->author ?? $user]);
 
         $templates = Config::get('pageTemplates.templates', []);

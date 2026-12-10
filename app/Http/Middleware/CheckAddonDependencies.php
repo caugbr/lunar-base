@@ -41,6 +41,13 @@ class CheckAddonDependencies
      */
     protected function formatAlertMessage(array $dep): string
     {
+        // Cenário Composer: pacote PHP faltando (vindo de tema, config/addons.php ou plugin ativo)
+        if (($dep['type'] ?? 'plugin') === 'composer') {
+            return view('admin.addons.partials.composer-dependency-alert', [
+                'dep' => $dep,
+            ])->render();
+        }
+
         $addonName = htmlspecialchars($dep['name']);
         $source = htmlspecialchars($dep['source_name']);
         $reasonText = $dep['reason'] ? " ({$dep['reason']})" : '';

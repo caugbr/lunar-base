@@ -41,7 +41,7 @@ class DashboardWidgetsController extends Controller
         foreach ($roles as $role => $info) {
             $users[$role] = [
                 "name" => $info["name"],
-                "count" => User::where('role', $role)->count()
+                "count" => User::withRole($role)->count()
             ];
         }
 

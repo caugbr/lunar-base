@@ -16,7 +16,7 @@ O Lunar Base é um Starter Kit híbrido para Laravel 12, projetado como um CMS m
 O Lunar Base gerencia complementos de forma desacoplada atravës do repositório oficial caugbr/lunar-base-addons, que atua como marketplace nativo:
 
 * Instalação e Atualização em 1 Clique: Baixe, atualize e gerencie complementos direto pelo painel.
-* Gestor de Dependências Automático: Detecta se um tema ou plugin requer outras extensões e oferece atalhos para download e ativação imediata.
+* Gestor de Dependências Automático: Detecta se um tema ou plugin requer outras extensões e oferece atalhos para download e ativação imediata. Se um plugin precisa instalar um pacote do composer, a instalação é barrada e uma mensagem é exibida.
 * Live Preview de Temas: Teste temas visuais em tempo real por iframe antes de ativá-los publicamente.
 * Asset Pipeline Isolado: Links simbólicos automáticos (public/plugins/ e public/themes/) criados e removidos dinamicamente na ativação/desativação.
 ---

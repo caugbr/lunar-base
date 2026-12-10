@@ -41,13 +41,23 @@
             :help="$isEdit ? 'Deixe em branco para manter a senha atual' : null"
         />
 
-        <x-form.select
+        {{-- <x-form.select
             name="role"
             id="role"
             label="Perfil"
             :options="$roleOptions"
             :value="$user->role"
             :placeholder="false"
+            required
+        /> --}}
+        <x-form.select
+            name="roles"
+            id="roles"
+            label="Perfis"
+            :options="$roleOptions"
+            :value="$user->getRoleSlugs()"
+            help="Segure Ctrl (ou Cmd) para selecionar mais de um perfil."
+            multiple
             required
         />
     </div>

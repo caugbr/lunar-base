@@ -82,7 +82,7 @@
                     @endphp
                     <a href="{{ $href }}">
                         <x-hook name="admin.header_user_avatar" :params="['user' => auth()->user()]" desc="Substitui o avatar do usuário">
-                            <x-lucide-user-pen class="lucid-icon" style="vertical-align: baseline" />
+                            <x-lucide-user-pen class="lucid-icon" style="vertical-align: baseline; display: inline-block;" />
                         </x-hook>
                         {{ auth()->user()->name }}
                     </a>

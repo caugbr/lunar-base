@@ -1,4 +1,4 @@
-@if(!empty($composerDeps) || !empty($phpVersion))
+@if(!empty($composerDetails) || !empty($pluginDeps) || !empty($phpVersion))
 <div class="plugin-dependencies-help" style="margin-top: 1.5rem;">
     <h4 style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px;">
         <x-lucide-package-check class="lucid-icon" /> Dependências e Requisitos do Plugin
@@ -19,36 +19,55 @@
                 </li>
             @endif
 
-            @foreach($composerDeps as $package => $version)
+            @foreach($pluginDeps as $pluginName => $config)
                 @php
-                    // Verifica se o pacote está instalado no vendor
-                    $isInstalled = class_exists(str_replace('/', '\\', ucwords($package, '/')))
-                                || File::exists(base_path("vendor/{$package}"));
+                    $reason = is_array($config) ? ($config['reason'] ?? null) : null;
+                    $folder = \Illuminate\Support\Str::studly($pluginName);
+                    $pluginActive = \App\Models\Plugin::where('folder_name', $folder)->where('is_active', true)->exists();
                 @endphp
-                <li style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-top: 1px solid #f1f5f9;">
-                    <span>
-                        <strong>{{ $package }}</strong>: <code>{{ $version }}</code>
+                <li style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #f1f5f9;">
+                    <div>
+                        <span><strong>Plugin {{ $pluginName }}</strong></span>
+                        @if($reason)
+                            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">{{ $reason }}</div>
+                        @endif
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; background: {{ $pluginActive ? '#dcfce7; color: #166534;' : '#fef3c7; color: #92400e;' }}">
+                        {{ $pluginActive ? '✓ Ativo' : '⚡ Requer ativação/instalação' }}
                     </span>
-                    <span style="font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: {{ $isInstalled ? '#dcfce7; color: #166534;' : '#fef3c7; color: #92400e;' }}">
-                        {{ $isInstalled ? '✓ Instalado' : '⚡ Instalação necessária' }}
+                </li>
+            @endforeach
+
+            @foreach($composerDetails as $package => $details)
+                <li style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid #f1f5f9;">
+                    <div>
+                        <span>
+                            <strong>{{ $package }}</strong>@if($details['version']): <code>{{ $details['version'] }}</code>@endif
+                        </span>
+                        @if($details['reason'])
+                            <div style="font-size: 0.78rem; color: #64748b; margin-top: 2px;">{{ $details['reason'] }}</div>
+                        @endif
+                    </div>
+                    <span style="font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; white-space: nowrap; background: {{ $details['installed'] ? '#dcfce7; color: #166534;' : '#fef3c7; color: #92400e;' }}">
+                        {{ $details['installed'] ? '✓ Instalado' : '⚡ Instalação necessária' }}
                     </span>
                 </li>
             @endforeach
         </ul>
     </div>
 
-    @php
-        // Monta o comando de instalação para facilitar o copia-e-cola
-        $packagesString = implode(' ', array_map(fn($pkg, $ver) => "\"{$pkg}:{$ver}\"", array_keys($composerDeps), array_values($composerDeps)));
-    @endphp
-
     @if(!empty($composerDeps))
+        @php
+            $packagesString = implode(' ', array_map(
+                fn($pkg, $ver) => $ver !== '' ? "\"{$pkg}:{$ver}\"" : "\"{$pkg}\"",
+                array_keys($composerDeps),
+                array_values($composerDeps)
+            ));
+        @endphp
         <p style="font-size: 0.8rem; color: var(--color-text-muted, #64748b); margin-bottom: 0.4rem;">
             Para instalar via terminal no diretório raiz do projeto:
         </p>
-        <div class="code" style="font-family: monospace; padding: 10px 14px; background: #1e293b; color: #38bdf8; border-radius: 6px; font-size: 0.85rem; display: flex; align-items: center; justify-content: space-between; overflow-x: auto;">
-            <span>composer require {{ $packagesString }}</span>
-        </div>
+        <x-copy-text :text="'composer require ' . $packagesString" />
     @endif
 </div>
 @endif

@@ -949,6 +949,15 @@ return [
                     'active' => 'Permitir',
                     'inactive' => 'Apenas pré-definidas',
                 ],
+                [
+                    'key' => 'autosave_local',
+                    'type' => 'switch',
+                    'label' => 'Salvar o conteúdo no navegador',
+                    'description' => 'Salva o conteúdo do editor em localStorage para restaurar em caso de perda de dados.',
+                    'default' => true,
+                    'active' => 'Sim',
+                    'inactive' => 'Não',
+                ],
             ],
         ],
 

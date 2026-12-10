@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
@@ -20,9 +21,9 @@ class UserController extends Controller
             ->when($request->filled('email'), function ($query) use ($request) {
                 $query->where('email', 'like', '%' . $request->email . '%');
             })
-            // Filtro por Perfil/Role (busca exata)
+            // Filtro por Perfil/Role (busca no array JSON de roles)
             ->when($request->filled('role'), function ($query) use ($request) {
-                $query->where('role', $request->role);
+                $query->withRole($request->role);
             })
             ->latest() // Equivalente a ->orderBy('created_at', 'desc')
             ->paginate(setting('reading.pagination_max_items', 15))
@@ -42,20 +43,24 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $roles = config('rolesPermissions.roles', []);
-        $rolesIds = implode(",", array_keys($roles));
+        $validRoleKeys = array_keys($roles);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users',
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users',
             'password' => 'required|string|min:8',
-            'role' => 'required|in:' . $rolesIds,
+            'roles'    => 'required|array|min:1',
+            'roles.*'  => ['required', 'string', Rule::in($validRoleKeys)],
+        ], [
+            'roles.required' => 'Selecione pelo menos um papel para o usuário.',
+            'roles.min'      => 'Selecione pelo menos um papel para o usuário.',
         ]);
 
         $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
+            'name'     => $validated['name'],
+            'email'    => $validated['email'],
             'password' => $validated['password'], // A Model já faz o Hash pelo 'password' => 'hashed' no casts()
-            'role' => $validated['role'],
+            'roles'    => array_values(array_unique($validated['roles'])),
         ]);
 
         logAdmin("Usuário criado: {$validated['name']}", "users");
@@ -87,18 +92,31 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $roles = config('rolesPermissions.roles', []);
-        $rolesIds = implode(",", array_keys($roles));
+        $validRoleKeys = array_keys($roles);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $id,
+            'name'     => 'required|string|max:255',
+            'email'    => 'required|email|unique:users,email,' . $id,
             'password' => 'nullable|string|min:8',
-            'role' => 'required|in:' . $rolesIds,
+            'roles'    => 'required|array|min:1',
+            'roles.*'  => ['required', 'string', Rule::in($validRoleKeys)],
+        ], [
+            'roles.required' => 'Selecione pelo menos um papel para o usuário.',
+            'roles.min'      => 'Selecione pelo menos um papel para o usuário.',
         ]);
+
+        $newRoles = array_values(array_unique($validated['roles']));
+
+        // Proteção para o usuário logado não remover o próprio acesso de Administrador
+        if ($user->id === auth()->id() && $user->hasRole('admin') && !in_array('admin', $newRoles, true)) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['roles' => 'Você não pode remover o seu próprio papel de Administrador.']);
+        }
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->role = $validated['role'];
+        $user->roles = $newRoles;
 
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);

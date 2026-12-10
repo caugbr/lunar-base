@@ -2,8 +2,12 @@
     $post = $post ?? new \App\Models\Post();
     $isEdit = $post->exists;
 
+    // $userOptions = collect($users)->mapWithKeys(function ($user) {
+    //     return [$user->id => "{$user->name} ({$user->role})"];
+    // })->all();
     $userOptions = collect($users)->mapWithKeys(function ($user) {
-        return [$user->id => "{$user->name} ({$user->role})"];
+        $roles = $user->roles_label;
+        return [$user->id => $roles ? "{$user->name} ({$roles})" : $user->name];
     })->all();
 
     $statusOptions = [

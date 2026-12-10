@@ -82,6 +82,8 @@
             Entrar
         </x-form.button>
     </x-form>
+
+    <x-hook name="auth.login_after_form" desc="Na tela de login, abaixo do formulário" />
 @endsection
 
 @section('footer')

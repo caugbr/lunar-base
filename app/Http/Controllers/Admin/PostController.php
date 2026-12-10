@@ -69,7 +69,7 @@ class PostController extends Controller
         // Lista de autores no select do filtro:
         // Se puder gerenciar todos, lista quem tem papéis adequados. Se for apenas autor, lista apenas ele mesmo.
         $authors = $user->hasPermission('manage-posts')
-            ? User::whereIn('role', ['admin', 'editor', 'author'])->orderBy('name')->get()
+            ? User::withPermission(['manage-posts', 'manage-own-posts'])->orderBy('name')->get()
             : collect([$user]);
 
         return view('admin.posts.index', compact('posts', 'authors', 'counts', 'isTrash'));
@@ -83,7 +83,7 @@ class PostController extends Controller
 
         // Se for autor restrito, só pode atribuir o post a si mesmo
         $users = $user->hasPermission('manage-posts')
-            ? User::whereIn('role', ['admin', 'editor', 'author'])->orderBy('name')->get()
+            ? User::withPermission(['manage-posts', 'manage-own-posts'])->orderBy('name')->get()
             : collect([$user]);
 
         $currentUserId = $user->id;
@@ -181,7 +181,7 @@ class PostController extends Controller
 
         // Se for autor restrito, só vê a si mesmo no select
         $users = $user->hasPermission('manage-posts')
-            ? User::whereIn('role', ['admin', 'editor', 'author'])->orderBy('name')->get()
+            ? User::withPermission(['manage-posts', 'manage-own-posts'])->orderBy('name')->get()
             : collect([$post->author ?? $user]);
 
         $templates = Config::get('postTemplates.templates', []);

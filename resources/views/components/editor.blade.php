@@ -215,6 +215,10 @@
     <x-hook name="admin.editor_scripts" desc="Injeção de scripts para o editor Tiptap" />
 </div>
 
+@if(setting('editor.autosave_local'))
+<script src="{{ asset('js/editor-autosave.js') }}"></script>
+@endif
+
 @if(!empty($loadModals))
 @once
 <x-media.grid-modal />

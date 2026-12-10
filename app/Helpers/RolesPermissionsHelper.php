@@ -162,6 +162,36 @@ if (! function_exists('revokePermissionsFromRole')) {
     }
 }
 
+// if (! function_exists('registerPermissionGate')) {
+//     /**
+//      * Registra uma permissão no Gate do Laravel (idempotente).
+//      *
+//      * @param string $permission
+//      * @return void
+//      */
+//     function registerPermissionGate(string $permission): void
+//     {
+//         // Se o Gate já existe, evita redeclaração
+//         if (Gate::has($permission)) {
+//             return;
+//         }
+
+//         Gate::define($permission, function (User $user) use ($permission) {
+//             // Administrador tem superpoderes automáticos
+//             if ($user->role === 'admin' || (method_exists($user, 'hasRole') && $user->hasRole('admin'))) {
+//                 return true;
+//             }
+
+//             // Checa pelo método hasPermission() do model se existir, senão olha o config
+//             if (method_exists($user, 'hasPermission')) {
+//                 return $user->hasPermission($permission);
+//             }
+
+//             $userPermissions = config("rolesPermissions.permissionsByRole.{$user->role}", []);
+//             return in_array($permission, $userPermissions, true);
+//         });
+//     }
+// }
 if (! function_exists('registerPermissionGate')) {
     /**
      * Registra uma permissão no Gate do Laravel (idempotente).
@@ -171,24 +201,31 @@ if (! function_exists('registerPermissionGate')) {
      */
     function registerPermissionGate(string $permission): void
     {
-        // Se o Gate já existe, evita redeclaração
         if (Gate::has($permission)) {
             return;
         }
 
         Gate::define($permission, function (User $user) use ($permission) {
-            // Administrador tem superpoderes automáticos
-            if ($user->role === 'admin' || (method_exists($user, 'hasRole') && $user->hasRole('admin'))) {
+            if (method_exists($user, 'hasRole') ? $user->hasRole('admin') : $user->role === 'admin') {
                 return true;
             }
 
-            // Checa pelo método hasPermission() do model se existir, senão olha o config
             if (method_exists($user, 'hasPermission')) {
                 return $user->hasPermission($permission);
             }
 
-            $userPermissions = config("rolesPermissions.permissionsByRole.{$user->role}", []);
-            return in_array($permission, $userPermissions, true);
+            $userRoles = method_exists($user, 'getRoleSlugs')
+                ? $user->getRoleSlugs()
+                : (!empty($user->roles) ? (array) $user->roles : [$user->role]);
+
+            foreach ($userRoles as $role) {
+                $rolePermissions = config("rolesPermissions.permissionsByRole.{$role}", []);
+                if (in_array($permission, $rolePermissions, true)) {
+                    return true;
+                }
+            }
+
+            return false;
         });
     }
 }

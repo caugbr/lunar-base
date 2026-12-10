@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.29.0] 2026-12-09
+
+### Added
+- Arquivo editor-autosave.js para evitar perda de dados (setting 'editor.autosave_local')
+- Novo role 'Visitante' (guest)
+
+### Changed
+- Múltiplos roles por user
+- Mudança em AddonDependencyService para checar dependências de pacotes do composer e tirar esse peso dos plugins e temas
+- Mudança no formato do item "dependencies" no manifesto dos plugins para documentar pacotes composer
+- Mudanças no componente PluginDependencies para trabalhar com o novo formato do manifesto
+- Heartbeat agora atualiza o CSRF no formulário, se existir, evitando 419 ao salvar
+
 ## [2.28.1] 2026-11-19
 
 ### Fixed

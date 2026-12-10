@@ -13,15 +13,19 @@
                 }
             }
 
-            // Checagem por role (se houver)
-            if (isset($node['role'])) {
-                $allowedRoles = is_array($node['role'])
-                    ? $node['role']
-                    : array_map('trim', explode(',', $node['role']));
+            // // Checagem por role (se houver)
+            // if (isset($node['role'])) {
+            //     $allowedRoles = is_array($node['role'])
+            //         ? $node['role']
+            //         : array_map('trim', explode(',', $node['role']));
 
-                if (!in_array($user->role, $allowedRoles, true)) {
-                    return false;
-                }
+            //     if (!in_array($user->role, $allowedRoles, true)) {
+            //         return false;
+            //     }
+            // }
+            // Checagem por role (se houver)
+            if (isset($node['role']) && !$user->hasRole($node['role'])) {
+                return false;
             }
 
             if (isset($node['permission'])) {
@@ -59,10 +63,27 @@
         };
 
         $menuGroups = config('admin.menu', []);
+        // $hiddenItems = config('admin.hideMenuItems', []);
+        // if (!empty($hiddenItems)) {
+        //     $currentRole = auth()->user()->role;
+        // }
         $hiddenItems = config('admin.hideMenuItems', []);
-        if (!empty($hiddenItems)) {
-            $currentRole = auth()->user()->role;
+        $hiddenForUser = [];
+
+        if (!empty($hiddenItems) && $user) {
+            $userRoles = $user->getRoleSlugs();
+
+            if (count($userRoles) === 1) {
+                $hiddenForUser = $hiddenItems[$userRoles[0]] ?? [];
+            } elseif (count($userRoles) > 1) {
+                $roleHiddenLists = array_map(
+                    fn ($role) => $hiddenItems[$role] ?? [],
+                    $userRoles
+                );
+                $hiddenForUser = array_values(array_intersect(...$roleHiddenLists));
+            }
         }
+
         $injectedSections = \App\Support\AdminMenu::getInjectedSections();
         $injectedItems = \App\Support\AdminMenu::getInjectedItems();
         $injectedSubItems = \App\Support\AdminMenu::getInjectedSubItems();
@@ -95,30 +116,6 @@
             }
         }
 
-        // Helper: insere itens por posição 'after'
-        // $injectIntoItems = function(array $baseItems, array $injections) {
-        //     $items = $baseItems;
-
-        //     foreach ($injections as $injection) {
-        //         $afterLabel = $injection['after'];
-        //         $newItem = $injection['item'];
-
-        //         if ($afterLabel !== null) {
-        //             $index = collect($items)->search(function($item) use ($afterLabel) {
-        //                 return strtolower($item['label'] ?? '') === strtolower($afterLabel);
-        //             });
-
-        //             if ($index !== false) {
-        //                 array_splice($items, $index + 1, 0, [$newItem]);
-        //                 continue;
-        //             }
-        //         }
-
-        //         $items[] = $newItem;
-        //     }
-
-        //     return $items;
-        // };
         // Helper: insere itens por posição relativa (após ou antes, com clamping seguro)
         $injectIntoItems = function(array $baseItems, array $injections) {
             $items = $baseItems;
@@ -245,11 +242,14 @@
                 $isOpen = $isActive || $childrenActive;
                 $childCount = count($visibleSubItems);
 
-                if (!empty($hiddenItems)) {
-                    $hidden = $hiddenItems[$currentRole] ?? [];
-                    if (!empty($hidden) && in_array($item['label'], $hidden, true)) {
-                        continue;
-                    }
+                // if (!empty($hiddenItems)) {
+                //     $hidden = $hiddenItems[$currentRole] ?? [];
+                //     if (!empty($hidden) && in_array($item['label'], $hidden, true)) {
+                //         continue;
+                //     }
+                // }
+                if (!empty($hiddenForUser) && in_array($item['label'], $hiddenForUser, true)) {
+                    continue;
                 }
             @endphp
 
