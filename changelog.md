@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.30.0] 2026-12-11
+
+### Changed
+- Admin Notices agora aceitam os parâmetros 'target_type' e 'target' na URL e já seta roles ou usuários automaticamente ao criar
+
 ## [2.29.0] 2026-12-09
 
 ### Added

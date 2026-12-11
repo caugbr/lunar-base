@@ -24,9 +24,71 @@ class NoticeController extends Controller
     /**
      * Formulário de novo aviso
      */
-    public function create()
+    // public function create()
+    // {
+    //     return view('admin.notices.create', ['notice' => new AdminNotice()]);
+    // }
+    /**
+     * Formulário de novo aviso
+     */
+    public function create(Request $request)
     {
-        return view('admin.notices.create', ['notice' => new AdminNotice()]);
+        $notice = new AdminNotice();
+
+        $this->applyTargetFromRequest($notice, $request);
+
+        return view('admin.notices.create', ['notice' => $notice]);
+    }
+
+    /**
+     * Pré-preenche target_type e target_values via query string quando consistentes.
+     */
+    private function applyTargetFromRequest(AdminNotice $notice, Request $request): void
+    {
+        $targetType = $request->query('target_type');
+
+        if (!in_array($targetType, ['roles', 'users'], true)) {
+            return;
+        }
+
+        $rawTarget = $request->query('target');
+
+        if (is_string($rawTarget)) {
+            $items = explode(',', $rawTarget);
+        } elseif (is_array($rawTarget)) {
+            $items = $rawTarget;
+        } else {
+            return;
+        }
+
+        $cleaned = collect($items)
+            ->filter(fn ($item) => is_scalar($item))
+            ->map(fn ($item) => trim((string) $item))
+            ->filter(fn (string $item) => $item !== '');
+
+        if ($targetType === 'roles') {
+            $validRoles = array_keys(config('rolesPermissions.roles', []));
+
+            $values = $cleaned
+                ->filter(fn (string $role) => in_array($role, $validRoles, true))
+                ->unique()
+                ->values()
+                ->all();
+        } else {
+            $values = $cleaned
+                ->filter(fn (string $id) => ctype_digit($id) && (int) $id > 0)
+                ->map(fn (string $id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        if (empty($values)) {
+            return;
+        }
+
+        $notice->target_type = $targetType;
+        $notice->target_values = $values;
     }
 
     /**
