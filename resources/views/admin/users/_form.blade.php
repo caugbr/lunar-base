@@ -41,23 +41,26 @@
             :help="$isEdit ? 'Deixe em branco para manter a senha atual' : null"
         />
 
-        {{-- <x-form.select
-            name="role"
-            id="role"
-            label="Perfil"
-            :options="$roleOptions"
-            :value="$user->role"
-            :placeholder="false"
-            required
-        /> --}}
+        @php
+            $allowMultipleRoles = (bool) setting('general.multiple_roles', false);
+            $defaultRole = setting('general.default_role', 'subscriber');
+            $isEdit = isset($user) && $user->exists;
+
+            if ($allowMultipleRoles) {
+                $roleValue = $isEdit ? ($user->getRoleSlugs() ?: [$defaultRole]) : [$defaultRole];
+            } else {
+                $roleValue = $isEdit ? ($user->getDefaultRole() ?? $defaultRole) : $defaultRole;
+            }
+        @endphp
+
         <x-form.select
             name="roles"
             id="roles"
-            label="Perfis"
+            :label="$allowMultipleRoles ? 'Perfis' : 'Perfil'"
             :options="$roleOptions"
-            :value="$user->getRoleSlugs()"
-            help="Segure Ctrl (ou Cmd) para selecionar mais de um perfil."
-            multiple
+            :value="$roleValue"
+            :multiple="$allowMultipleRoles"
+            :placeholder="false"
             required
         />
     </div>

@@ -58,7 +58,7 @@ O Lunar Base gerencia complementos de forma desacoplada atravës do repositório
 
 ## Ferramentas CLI (Artisan)
 
-O Lunar Base traiz geradores de código específicos para acelerar o desenvolvimento de extensões:
+O Lunar Base traz geradores de código específicos para acelerar o desenvolvimento de extensões:
 
 ```bash
 # Criação estruturada de complementos

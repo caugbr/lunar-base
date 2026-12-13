@@ -38,12 +38,13 @@
                 <x-lucide-save class="lucid-icon" /> Salvar alterações
             </button>
         </div>
+
+        <x-form.warn-changes />
     </form>
 </div>
 
 <x-hook name="admin.profile_after_card" :params="['user' => $user]" desc="Ponto de inserção abaixo do perfil de usuário" />
 
-<x-lost-changes-warn selector="#profile_form" />
 
 @if(setting('auth.2fa_enabled', false))
     @include('auth.partials.two-factor')

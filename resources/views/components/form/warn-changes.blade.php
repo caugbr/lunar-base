@@ -5,9 +5,27 @@
     if (!form) return;
 
     let isDirty = false;
+    const isAutofillEvent = (target) => {
+        if (!target || typeof target.matches !== 'function') return false;
+        return [':autofill', ':-webkit-autofill'].some((selector) => {
+            try {
+                return target.matches(selector);
+            } catch {
+                return false;
+            }
+        });
+    };
 
-    form.addEventListener('input', () => isDirty = true);
-    form.addEventListener('change', () => isDirty = true);
+    form.addEventListener('input', (e) => {
+        if (isAutofillEvent(e.target)) return;
+        isDirty = true;
+    });
+
+    form.addEventListener('change', (e) => {
+        if (isAutofillEvent(e.target)) return;
+        isDirty = true;
+    });
+
     form.addEventListener('reset', () => isDirty = false);
 
     form.addEventListener('submit', (e) => {

@@ -42,19 +42,31 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $allowMultiple = (bool) setting('auth.allow_multiple_roles', false);
         $roles = config('rolesPermissions.roles', []);
         $validRoleKeys = array_keys($roles);
 
-        $validated = $request->validate([
+        $roleRules = $allowMultiple
+            ? [
+                'roles'   => 'required|array|min:1',
+                'roles.*' => ['required', 'string', Rule::in($validRoleKeys)],
+            ]
+            : [
+                'roles'   => ['required', 'string', Rule::in($validRoleKeys)],
+            ];
+
+        $validated = $request->validate(array_merge([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users',
             'password' => 'required|string|min:8',
-            'roles'    => 'required|array|min:1',
-            'roles.*'  => ['required', 'string', Rule::in($validRoleKeys)],
-        ], [
+        ], $roleRules), [
             'roles.required' => 'Selecione pelo menos um papel para o usuário.',
             'roles.min'      => 'Selecione pelo menos um papel para o usuário.',
         ]);
+
+        if (!is_array($validated['roles'])) {
+            $validated['roles'] = [$validated['roles']];
+        }
 
         $user = User::create([
             'name'     => $validated['name'],
@@ -91,19 +103,30 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        $roles = config('rolesPermissions.roles', []);
-        $validRoleKeys = array_keys($roles);
+        $allowMultiple = (bool) setting('auth.allow_multiple_roles', false);
+        $validRoleKeys = array_keys(config('rolesPermissions.roles', []));
 
-        $validated = $request->validate([
+        $roleRules = $allowMultiple
+            ? [
+                'roles'   => 'required|array|min:1',
+                'roles.*' => ['required', 'string', Rule::in($validRoleKeys)],
+            ]
+            : [
+                'roles'   => ['required', 'string', Rule::in($validRoleKeys)],
+            ];
+
+        $validated = $request->validate(array_merge([
             'name'     => 'required|string|max:255',
-            'email'    => 'required|email|unique:users,email,' . $id,
-            'password' => 'nullable|string|min:8',
-            'roles'    => 'required|array|min:1',
-            'roles.*'  => ['required', 'string', Rule::in($validRoleKeys)],
-        ], [
+            'email'    => 'required|email|unique:users,email,' . $id, // no store(): 'required|email|unique:users'
+            'password' => 'nullable|string|min:8',                      // no store(): 'required|string|min:8'
+        ], $roleRules), [
             'roles.required' => 'Selecione pelo menos um papel para o usuário.',
             'roles.min'      => 'Selecione pelo menos um papel para o usuário.',
         ]);
+
+        if (!is_array($validated['roles'])) {
+            $validated['roles'] = [$validated['roles']];
+        }
 
         $newRoles = array_values(array_unique($validated['roles']));
 

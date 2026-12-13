@@ -3,35 +3,6 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
-// if (! function_exists('addRole')) {
-//     /**
-//      * Registra ou atualiza um papel (Role) no sistema.
-//      *
-//      * @param string $slug        Slug único (ex: 'coordinator')
-//      * @param string $name        Nome legível (ex: 'Coordenador')
-//      * @param string $description Descrição do papel
-//      * @param array  $permissions Lista inicial de permissões (opcional)
-//      * @param string $badgeColor  Cor para os badges na admin (opcional)
-//      * @return void
-//      */
-//     function addRole(string $slug, string $name, string $description = '', array $permissions = [], ?string $badgeColor = null): void
-//     {
-//         $roleData = [
-//             'name'        => $name,
-//             'description' => $description,
-//         ];
-
-//         if ($badgeColor) {
-//             $roleData['badge_color'] = $badgeColor;
-//         }
-
-//         config(["rolesPermissions.roles.{$slug}" => $roleData]);
-
-//         if (! empty($permissions)) {
-//             assignPermissionsToRole($slug, $permissions);
-//         }
-//     }
-// }
 if (! function_exists('addRole')) {
     /**
      * Registra ou atualiza um papel (Role) no sistema.
@@ -199,36 +170,6 @@ if (! function_exists('revokePermissionsFromRole')) {
     }
 }
 
-// if (! function_exists('registerPermissionGate')) {
-//     /**
-//      * Registra uma permissão no Gate do Laravel (idempotente).
-//      *
-//      * @param string $permission
-//      * @return void
-//      */
-//     function registerPermissionGate(string $permission): void
-//     {
-//         // Se o Gate já existe, evita redeclaração
-//         if (Gate::has($permission)) {
-//             return;
-//         }
-
-//         Gate::define($permission, function (User $user) use ($permission) {
-//             // Administrador tem superpoderes automáticos
-//             if ($user->role === 'admin' || (method_exists($user, 'hasRole') && $user->hasRole('admin'))) {
-//                 return true;
-//             }
-
-//             // Checa pelo método hasPermission() do model se existir, senão olha o config
-//             if (method_exists($user, 'hasPermission')) {
-//                 return $user->hasPermission($permission);
-//             }
-
-//             $userPermissions = config("rolesPermissions.permissionsByRole.{$user->role}", []);
-//             return in_array($permission, $userPermissions, true);
-//         });
-//     }
-// }
 if (! function_exists('registerPermissionGate')) {
     /**
      * Registra uma permissão no Gate do Laravel (idempotente).
@@ -317,5 +258,17 @@ if (! function_exists('getContrastColor')) {
         $yiq = (($r * 299) + ($g * 587) + ($b * 114)) / 1000;
 
         return ($yiq >= 128) ? '#1f2937' : '#ffffff';
+    }
+}
+
+if (! function_exists('rolesOptions')) {
+    function rolesOptions(): array
+    {
+        $options = [];
+        foreach (config('rolesPermissions.roles', []) as $slug => $data) {
+            $options[$slug] = $data['name'] ?? ucfirst($slug);
+        }
+
+        return $options;
     }
 }

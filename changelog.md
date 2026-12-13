@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.31.0] 2026-12-12
+
+### Added
+- Settings 'general.multiple_roles' e 'general.default_role'
+
+### Changed
+- View _form e controller de user modificados para permitir múltiplos roles ou não
+
+## [2.30.1] 2026-12-11
+
+### Fixed
+- Componente form.warn-changes atualizado para evitar eventos :autofill
+
 ## [2.30.0] 2026-12-11
 
 ### Changed
