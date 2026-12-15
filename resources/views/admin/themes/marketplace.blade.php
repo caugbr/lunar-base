@@ -12,7 +12,7 @@
             {{-- Botão Voltar para Temas Instalados --}}
             <a href="{{ route('admin.themes.index') }}" class="admin-btn admin-btn-secondary">
                 <x-lucide-arrow-left class="lucid-icon" />
-                Voltar
+                <span>Voltar</span>
             </a>
 
             {{-- Formulário de Recarregar Catálogo --}}
@@ -20,14 +20,14 @@
                 @csrf
                 <button type="submit" class="admin-btn admin-btn-secondary" title="Atualizar catálogo remoto">
                     <x-lucide-refresh-cw class="lucid-icon" />
-                    Atualizar
+                    <span>Atualizar</span>
                 </button>
             </form>
 
             {{-- Botão de Submissão do Formulário de Instalação em Lote --}}
             <button type="submit" form="batch-install-theme-form" class="admin-btn admin-btn-primary">
                 <x-lucide-download class="lucid-icon" />
-                Instalar Selecionados
+                <span>Instalar</span>
             </button>
         </div>
     </div>

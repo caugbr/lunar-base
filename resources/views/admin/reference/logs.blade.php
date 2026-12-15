@@ -7,7 +7,6 @@
 <div class="admin-card">
     <div class="admin-card-header">
         <h2><x-lucide-list-checks class="lucid-icon" /> Histórico de Ações</h2>
-        <!-- Sem botão de "Novo" já que logs são apenas para leitura -->
     </div>
 
     <!-- Filtros -->

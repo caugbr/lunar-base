@@ -18,7 +18,7 @@
            style="display: inline-flex; align-items: center; gap: 6px;"
            title="Escanear e compilar lista de hooks">
             <x-lucide-rotate-cw class="lucid-icon" style="width: 16px; height: 16px;" />
-            Sincronizar Hooks
+            <span>Sincronizar Hooks</span>
         </a>
     </div>
 

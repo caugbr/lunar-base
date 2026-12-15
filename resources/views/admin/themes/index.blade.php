@@ -9,7 +9,7 @@
         <h2><x-lucide-palette class="lucid-icon" /> Temas Instalados</h2>
         <a class="admin-btn admin-btn-primary" href="{{ route('admin.themes.marketplace.index') }}">
             <x-lucide-plus class="lucid-icon" />
-            Instalar tema
+            <span>Instalar tema</span>
         </a>
     </div>
 

@@ -8,7 +8,7 @@
     <div class="admin-card-header">
         <h2><x-lucide-bell class="lucid-icon" /> Lista de Avisos</h2>
         <a href="{{ route('admin.notices.create') }}" class="admin-btn admin-btn-primary">
-            <x-lucide-plus class="lucid-icon" /> Novo Aviso
+            <x-lucide-plus class="lucid-icon" /> <span>Novo Aviso</span>
         </a>
     </div>
 

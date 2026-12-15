@@ -81,10 +81,10 @@
     }
 
     .upload-col-left {
-        text-align: center;
+        text-align: left;
     }
 
     .upload-col-right {
-        justify-content: center;
+        justify-content: flex-end;
     }
 }

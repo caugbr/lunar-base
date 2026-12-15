@@ -9,7 +9,7 @@
         <h2><x-lucide-puzzle class="lucid-icon" /> Plugins instalados</h2>
         <a class="admin-btn admin-btn-primary" href="{{ route('admin.plugins.marketplace.index') }}">
             <x-lucide-plus class="lucid-icon" />
-            Instalar plugin
+            <span>Instalar plugin</span>
         </a>
     </div>
 

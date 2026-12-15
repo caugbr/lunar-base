@@ -50,11 +50,11 @@
                     placeholder="Valor"
                     class="form-control meta-value-input"
                 >
-            </div>
 
-            <button type="button" class="meta-remove" title="Remover metadado">
-                <x-lucide-trash-2 class="lucid-icon" />
-            </button>
+                <button type="button" class="meta-remove" title="Remover metadado">
+                    <x-lucide-trash-2 class="lucid-icon" />
+                </button>
+            </div>
         </div>
     </template>
 
@@ -81,11 +81,11 @@
                         placeholder="Valor"
                         class="form-control meta-value-input"
                     >
-                </div>
 
-                <button type="button" class="meta-remove" title="Remover metadado">
-                    <x-lucide-trash-2 class="lucid-icon" />
-                </button>
+                    <button type="button" class="meta-remove" title="Remover metadado">
+                        <x-lucide-trash-2 class="lucid-icon" />
+                    </button>
+                </div>
             </div>
         @endforeach
     </div>
@@ -111,6 +111,19 @@
     width: 100%;
 }
 
+@media (max-width: 470px) {
+    .meta-editor .meta-pair {
+        flex-direction: column;
+        row-gap: 0.75rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid #dddddd;
+    }
+    .meta-editor .meta-key-group,
+    .meta-editor .meta-value-group {
+        width: 100%;
+    }
+}
+
 .meta-editor .meta-key-group {
     flex: 0 0 40%;
     min-width: 0;
@@ -123,6 +136,8 @@
 .meta-editor .meta-value-group {
     flex: 1 1 auto;
     min-width: 0;
+    display: flex;
+    gap: 0.5rem;
 }
 
 .meta-editor .meta-value-input {

@@ -8,7 +8,7 @@
     <div class="admin-card-header">
         <h2><x-lucide-tag class="lucid-icon" /> Lista de Termos</h2>
         <a href="{{ route('admin.terms.create', ['taxonomy_id' => $taxonomyId]) }}" class="admin-btn admin-btn-primary">
-            <x-lucide-plus class="lucid-icon" /> Novo Termo
+            <x-lucide-plus class="lucid-icon" /> <span>Novo Termo</span>
         </a>
     </div>
 

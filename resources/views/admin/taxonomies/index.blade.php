@@ -8,7 +8,7 @@
     <div class="admin-card-header">
         <h2><x-lucide-tags class="lucid-icon" /> Lista de Taxonomias</h2>
         <a href="{{ route('admin.taxonomies.create') }}" class="admin-btn admin-btn-primary">
-            <x-lucide-plus class="lucid-icon" /> Nova Taxonomia
+            <x-lucide-plus class="lucid-icon" /> <span>Nova Taxonomia</span>
         </a>
     </div>
 

@@ -8,7 +8,7 @@
     <div class="admin-card-header">
         <h2><x-lucide-tag class="lucid-icon" /> Editar: {{ $term->name }}</h2>
         <a href="{{ route('admin.terms.index', ['taxonomy_id' => $term->taxonomy_id]) }}" class="admin-btn admin-btn-secondary">
-            <x-lucide-arrow-left class="lucid-icon" /> Voltar
+            <x-lucide-arrow-left class="lucid-icon" /> <span>Voltar</span>
         </a>
     </div>
 
