@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.32.2] 2026-12-15
+
+### Changed
+- Ajustes visuais para mobile
+
 ## [2.32.1] 2026-12-15
 
 ## Added
