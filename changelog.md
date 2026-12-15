@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.32.1] 2026-12-15
+
+## Added
+- Componente <x-form.autofill-trap /> para evitar autofill equivocado
+
+### Fixed
+- Ajustes visuais em configurações
+
 ## [2.32.0] 2026-12-14
 
 ### Added

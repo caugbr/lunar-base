@@ -11,6 +11,10 @@ form {
     flex-direction: column;
 }
 
+.image-input .form-field {
+    margin-bottom: 0;
+}
+
 .form-field label,
 .form-label {
     display: block;

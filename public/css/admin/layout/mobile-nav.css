@@ -80,6 +80,17 @@
     .admin-header {
         padding: 12px 20px 12px 60px;
         z-index: 24 !important;
+        flex-direction: column;
+        row-gap: 1rem;
+    }
+
+    .admin-header-user,
+    .admin-header-title {
+        width: 100%;
+    }
+
+    .admin-header-user {
+        justify-content: flex-end;
     }
 
     .admin-content {

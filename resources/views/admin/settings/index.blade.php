@@ -17,6 +17,8 @@
             $activeTab = old('_active_tab', $groupKeys[0] ?? '');
         @endphp
 
+        <x-form.autofill-trap />
+
         {{-- Navegação por abas --}}
         <div class="settings-tabs">
             @foreach($groups as $groupKey => $group)

@@ -231,7 +231,7 @@
                 </p>
             </div>
             <div class="reference-card-footer">
-                <a href="/tutorials/index.html" class="admin-btn admin-btn-secondary" target="_blank">
+                <a href="/tutorials/" class="admin-btn admin-btn-secondary" target="_blank">
                     <x-lucide-external-link class="lucid-icon" />
                     Ver Tutoriais
                 </a>

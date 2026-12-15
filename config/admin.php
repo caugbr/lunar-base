@@ -316,6 +316,13 @@ return [
                             'active' => 'admin.logs.*',
                             'role' => 'admin',
                         ],
+                        [
+                            'label' => 'Tutoriais',
+                            'icon' => 'external-link',
+                            'href' => '/tutorials',
+                            'target' => '_blank',
+                            'role' => 'admin',
+                        ],
                     ]
                 ],
             ]

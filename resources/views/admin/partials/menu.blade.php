@@ -214,12 +214,15 @@
                 if (isHiddenForRole('admin.hideMenuItems', $item['label'])) {
                     continue;
                 }
+
+                $href = !empty($item['href']) ? $item['href'] : route($item['route'], $item['params'] ?? []);
+                $target = empty($item['target']) ? '' : " target='{$item['target']}'";
             @endphp
 
             @if($hasChildren)
                 {{-- Item com submenu --}}
                 <div class="admin-nav-dropdown {{ $isOpen ? 'open' : '' }}" style="--submenu-items: {{ $childCount }}">
-                    <a href="{{ route($item['route'], $item['params'] ?? []) }}"
+                    <a href="{{ $href }}"{{ $target }}
                        class="admin-nav-item admin-nav-parent {{ $isOpen ? 'active' : '' }}">
                         <x-dynamic-component :component="'lucide-' . $item['icon']" class="lucid-icon" />
                         <div>
@@ -246,8 +249,10 @@
                         @foreach($visibleSubItems as $subItem)
                             @php
                                 $isSubActive = $isItemActive($subItem);
+                                $href = !empty($subItem['href']) ? $subItem['href'] : route($subItem['route'], $subItem['params'] ?? []);
+                                $target = empty($subItem['target']) ? '' : " target='{$subItem['target']}'";
                             @endphp
-                            <a href="{{ route($subItem['route'], $subItem['params'] ?? []) }}"
+                            <a href="{{ $href }}"{{ $target }}
                                class="admin-nav-subitem {{ $isSubActive ? 'active' : '' }}">
                                 <x-dynamic-component :component="'lucide-' . $subItem['icon']" class="lucid-icon" />
                                 <span>
@@ -261,7 +266,7 @@
                 </div>
             @else
                 {{-- Item simples --}}
-                <a href="{{ route($item['route'], $item['params'] ?? []) }}"
+                <a href="{{ $href }}"{{ $target }}
                    class="admin-nav-item {{ $isActive ? 'active' : '' }}">
                     <x-dynamic-component :component="'lucide-' . $item['icon']" class="lucid-icon" />
                     <div>

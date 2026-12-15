@@ -9,6 +9,7 @@ body {
     padding: 0;
     background: var(--color-bg-dark);
     font-family: var(--font-body);
+    /* min-width: 380px; */
 }
 
 pre { margin: 0; }

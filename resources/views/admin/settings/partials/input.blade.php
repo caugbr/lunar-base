@@ -124,6 +124,9 @@
         @break
 
     @case('image')
+        @if($def['label'])
+        <label for="site_description" class="form-label">{{ $def['label'] }}</label>
+        @endif
         <div class="image-type">
             @if($value)
                 <div class="image-preview">
@@ -183,7 +186,7 @@
             :label="$label"
             :help="$help"
             :placeholder="$def['placeholder'] ?? 'https://...'"
-            autocomplete="off"
+            autocomplete="none"
         />
         @break
 
@@ -196,7 +199,7 @@
             :label="$label"
             :help="$help"
             :placeholder="$def['placeholder'] ?? 'email@exemplo.com'"
-            autocomplete="off"
+            autocomplete="none"
         />
         @break
 
@@ -240,7 +243,7 @@
             :label="$label"
             :help="$help"
             :placeholder="$def['placeholder'] ?? ''"
-            autocomplete="off"
+            autocomplete="none"
             spellcheck="false"
         />
 @endswitch
