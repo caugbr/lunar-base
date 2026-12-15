@@ -331,6 +331,13 @@ return [
         "author" => []
     ],
 
+    // Esconder grupos de configurações por role
+    "hideConfigGroups" => [
+        "admin" => [],
+        "editor" => [],
+        "author" => []
+    ],
+
     "dashboard" =>  [
         "icon" => "layout-dashboard",
         "title" => "Dashboard",
@@ -340,5 +347,5 @@ return [
     ],
 
     // admin skin
-    "skin" => "default"
+    "skin" => "oil"
 ];

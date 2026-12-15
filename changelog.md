@@ -1,9 +1,24 @@
 # Changelog
 
+## [2.32.0] 2026-12-14
+
+### Added
+- README-DEV.md - voltado a desenvolvedores (eu mesmo rs)
+- 2FA agora pode ser obrigatório, imediatamente ou após X logins na admin
+- Função deleteOption em OptionHelper
+- Helper hideFromRole.php para julgar se um item está escondido de certo role
+- "hideConfigGroups" em config/admin - para esconder grupos de configurações por role
+
+### Changed
+- Tutoriais em HTML substituídos por um com base em MD (github.com/caugbr/lunar-base-docs)
+- Ajustes visuais no _form de users
+- Bloqueamos auto sugestions nos campos do _form de users
+
 ## [2.31.0] 2026-12-12
 
 ### Added
-- Settings 'general.multiple_roles' e 'general.default_role'
+- Setting 'general.multiple_roles' permite escolher usar múltiplos roles ou não
+- Setting 'general.default_role' - define o role padrão para novos users
 
 ### Changed
 - View _form e controller de user modificados para permitir múltiplos roles ou não

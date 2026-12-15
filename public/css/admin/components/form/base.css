@@ -110,7 +110,6 @@ select[multiple] {
 @media (max-width: 990px) {
     .form-row {
         flex-direction: column;
-        gap: 0;
     }
 }
 

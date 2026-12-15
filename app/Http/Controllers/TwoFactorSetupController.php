@@ -76,6 +76,18 @@ class TwoFactorSetupController extends Controller
                 'otp_code' => null,
                 'otp_expires_at' => null
             ]);
+
+            $counts = getOption('two_factor_grace_logins', []);
+            if (is_array($counts) && isset($counts[(string) $user->id])) {
+                unset($counts[(string) $user->id]);
+                if (empty($counts)) {
+                    deleteOption('two_factor_grace_logins');
+                } else {
+                    setOption('two_factor_grace_logins', $counts);
+                }
+            }
+            session()->forget('2fa_grace_counted');
+
             logAdmin("Usuário ativou a autenticação de duas etapas", "security");
             return redirect()->route('admin.profile.edit')->with('success', 'Autenticação de dois fatores ativada!');
         }

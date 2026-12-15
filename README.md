@@ -35,7 +35,7 @@ O Lunar Base gerencia complementos de forma desacoplada atravës do repositório
 ### Roteamento e Multidomínio
 
 * Orquestrador de Rotas Dinâmicas: URLs limpas com bases personalizáveis (/blog, /pagina, /taxonomia) e suporte a rotas injetadas dinamicamente em tempo de execução.
-* Suporte a Múltiplos Domínios e Namespaces: Segmentação de páginas e menus por domënio ou subdomínio configurado nas settings.
+* Suporte a Múltiplos Domínios e Namespaces: Segmentação de páginas e menus por domínio ou subdomínio configurado nas settings.
 * Headless Ready (Resolve API): Endpoint universal (/api/v1/resolve?path=...) capaz de resolver páginas, posts e rotas de plugins para consumo em SPAs (Nuxt/Vue).
 
 ### Extensibilidade para Desenvolvedores
@@ -72,10 +72,10 @@ php  artisan  plugin:edit-tags
 php  artisan  theme:edit-tags
 
 # Varredura de Hooks e Utilitários
-php  artisan  hooks:scan  # Compila todos os hooks Blade e PHP para cache
+php  artisan  hooks:scan             # Compila todos os hooks Blade e PHP para cache
 php  artisan  config:lang  {locale}  # Extrai termos configuráveis para JSON em /lang
-php  artisan  user:quick-create  # Criação rápida de usuários pelo terminal
-php  artisan  migrate:fake  # Marca migrations como executadas sem rodá-las
+php  artisan  user:quick-create      # Criação rápida de usuários pelo terminal
+php  artisan  migrate:fake           # Marca migrations como executadas sem rodá-las
 ```
 ---
 ## Módulos do Painel Administrativo

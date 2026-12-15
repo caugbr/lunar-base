@@ -86,7 +86,7 @@ Route::middleware($middlewares)->prefix('admin')->name('admin.')->group(function
     Route::post('notices/{id}/reset-dismissals', [NoticeController::class, 'resetDismissals'])
         ->name('notices.reset-dismissals');
 
-    // CRUD Administrativo (Apenas para quem gerencia o sistema / admin)
+    // Avisos
     Route::middleware(['permission:manage-settings'])->prefix('notices')->name('notices.')->group(function () {
         Route::get('/', [NoticeController::class, 'index'])->name('index');
         Route::get('/create', [NoticeController::class, 'create'])->name('create');

@@ -20,6 +20,12 @@
         {{-- Navegação por abas --}}
         <div class="settings-tabs">
             @foreach($groups as $groupKey => $group)
+                @php
+                $label = $group['tab'] ?? $group['title'];
+                if (isHiddenForRole('admin.hideConfigGroups', $label)) {
+                    continue;
+                }
+                @endphp
                 <button type="button"
                     class="settings-tab {{ $loop->first ? 'active' : '' }}"
                     data-tab="{{ $groupKey }}"
@@ -28,7 +34,7 @@
                     @if(isset($group['icon']))
                         <x-dynamic-component component="lucide-{{ $group['icon'] }}" class="lucid-icon" />
                     @endif
-                    {{ $group['tab'] ?? $group['title'] }}
+                    {{ $label }}
                 </button>
             @endforeach
         </div>
@@ -36,6 +42,12 @@
 
         {{-- Loop sobre os grupos (nível 1) --}}
         @foreach($groups as $groupKey => $group)
+            @php
+            $label = $group['tab'] ?? $group['title'];
+            if (isHiddenForRole('admin.hideConfigGroups', $label)) {
+                continue;
+            }
+            @endphp
             <div class="settings-group tab-panel {{ $loop->first ? 'active' : '' }}"
                  data-panel="{{ $groupKey }}">
 

@@ -620,6 +620,43 @@ return [
                     'inactive' => '2FA desabilitado',
                 ],
                 [
+                    'key' => '2fa_required',
+                    'type' => 'switch',
+                    'label' => 'Exigir 2FA aos usuários',
+                    'description' => 'Se habilitado, o sistema vai pedir que o usuário habilite o 2FA na sua conta.',
+                    'default' => false,
+                    'active' => 'Exigir 2FA',
+                    'inactive' => '2FA opcional',
+                    'depends_on' => [
+                        'field' => '2fa_enabled',
+                        'operator' => '===',
+                        'value' => true,
+                    ],
+                ],
+                [
+                    'key' => '2fa_req_max_logins',
+                    'type' => 'number',
+                    'label' => 'Número de logins antes do bloqueio',
+                    'description' => 'Define quantas vezes o usuário poderá fazer login sem habilitar o 2FA antes do bloqueio (1 ~ 10).',
+                    'default' => 3,
+                    'attributes' => ['min' => 0, 'max' => 10, 'step' => 1],
+                    'depends_on' => [
+                        'rules' => [
+                            [
+                                'field' => '2fa_enabled',
+                                'operator' => '===',
+                                'value' => true,
+                            ],
+                            [
+                                'field' => '2fa_required',
+                                'operator' => '===',
+                                'value' => true,
+                            ]
+                        ],
+                        "relation" => "AND"
+                    ],
+                ],
+                [
                     'key' => 'time_window',
                     'type' => 'number',
                     'label' => 'Duração do código (segundos)',

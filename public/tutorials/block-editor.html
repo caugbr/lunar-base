@@ -1,392 +1,118 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Estendendo o Editor de Blocos - Lunar Base v2.0.0</title>
-    <link rel="stylesheet" href="tutorials.css">
-</head>
-<body>
-    <header>
-        <h1>Estendendo o Editor de Blocos</h1>
-        <p data-subtitle>Lunar Base v2.0.0 - Desenvolvimento de Nós, NodeViews e Extensões Tiptap</p>
-    </header>
-
-    <div class="container">
-        <nav class="toc">
-            <a href="index.html" class="back-index">Voltar</a>
-            <h2>Sumário</h2>
-            <ul>
-                <li><a href="#intro">Introdução</a></li>
-                <li><a href="#ciclo-vida">O Modelo de Dados (JSON vs HTML)</a></li>
-                <li><a href="#anatomia">Anatomia de um Bloco Tiptap</a></li>
-                <li><a href="#node-views">Interfaces Reativas com Vue (NodeViews)</a></li>
-                <li><a href="#registro-api">Registrando no Editor (window.LunarEditor)</a></li>
-                <li><a href="#posicionamento">Posicionamento de Ações na Interface</a></li>
-                <li><a href="#exemplo-pratico">Exemplo Prático Completo</a></li>
-                <li><a href="#boas-praticas">Boas Práticas de Desenvolvimento</a></li>
-            </ul>
-        </nav>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="intro">
-            <h2>Introdução</h2>
-            <div class="intro">
-                <p>O editor de conteúdo do <span class="app-name">Lunar Base</span> é baseado em uma árvore de dados estruturados utilizando <strong>Tiptap (ProseMirror)</strong> e <strong>Vue 3</strong>. Diferente de editores tradicionais baseados em HTML bruto, o editor do Lunar Base trata cada elemento da página como um <strong>nó tipado e independente</strong> (parágrafos, cards, avisos, tabelas, colunas, imagens com legenda).</p>
-                <p>Plugins e temas podem injetar novas extensões em tempo de execução sem recompilar o núcleo do sistema, criando desde simples botões de formatação até componentes interativos complexos.</p>
-            </div>
-
-            <div class="feature-grid">
-                <div class="feature-card">
-                    <h4>Árvore em JSON Limpa</h4>
-                    <p>Estrutura previsível de nós e atributos que pode ser consumida por APIs, aplicativos móveis ou exportadores.</p>
-                </div>
-                <div class="feature-card">
-                    <h4>Componentes Vue Nativos</h4>
-                    <p>Crie blocos visuais com botões de controle, estados reativos e seletores embutidos usando NodeViews.</p>
-                </div>
-                <div class="feature-card">
-                    <h4>Renderização Instantânea</h4>
-                    <p>O editor pré-compila HTML semântico ao salvar, garantindo que o front-end público não sofra atrasos de parsing.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="ciclo-vida">
-            <h2>O Modelo de Dados (JSON vs HTML)</h2>
-            <p>O editor opera com um fluxo bidirecional de dados automatizado pelo componente <code>&lt;x-editor /&gt;</code>:</p>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Campo no Banco</th>
-                        <th>Tipo</th>
-                        <th>Finalidade</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>content_json</code></td>
-                        <td>JSON / LongText</td>
-                        <td>A árvore de nós do ProseMirror. É carregada exclusivamente no painel admin para reabrir e editar os blocos.</td>
-                    </tr>
-                    <tr>
-                        <td><code>content</code></td>
-                        <td>LongText (HTML)</td>
-                        <td>O HTML semântico final pré-renderizado. É consumido diretamente pelas views públicas do tema (<code>{!! $post-&gt;content !!}</code>).</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="anatomia">
-            <h2>Anatomia de um Bloco Tiptap</h2>
-            <p>Um bloco customizado é criado através do método <code>Node.create()</code> exposto pelo motor global. Toda extensão possui 4 seções fundamentais:</p>
-
-            <pre><code class="code-label">JAVASCRIPT</code>const { Node, mergeAttributes } = window.LunarEditor;
-
-const MeuBlocoExtension = Node.create({
-    name: 'meuBloco',      // Identificador único do nó na árvore JSON
-    group: 'block',        // 'block' (bloco de linha inteira) ou 'inline' (dentro de texto)
-    content: 'block+',     // O que pode ser colocado dentro dele ('block+', 'inline*', ou vazio para átomos)
-    defining: true,        // Preserva a estrutura do bloco ao colar conteúdo
-    draggable: true,       // Permite arrastar e soltar o bloco
-
-    // Atributos persistidos no JSON do nó
-    addAttributes() {
-        return {
-            tipo: { default: 'destaque' },
-            autor: { default: '' }
-        };
-    },
-
-    // Como o Tiptap reconhece este bloco ao abrir um HTML existente
-    parseHTML() {
-        return [{ tag: 'div[data-type="meu-bloco"]' }];
-    },
-
-    // Como este bloco é gravado no banco como HTML para o visitante
-    renderHTML({ HTMLAttributes }) {
-        return [
-            'div',
-            mergeAttributes(HTMLAttributes, { 'data-type': 'meu-bloco', class: 'lunar-meu-bloco' }),
-            0 // O número 0 indica onde o conteúdo editável interno será renderizado
-        ];
-    },
-
-    // (Opcional) Vincula o visual do nó a um componente reativo do Vue
-    addNodeView() {
-        return VueNodeViewRenderer(MeuBlocoComponent);
-    }
-});</pre>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="node-views">
-            <h2>Interfaces Reativas com Vue (NodeViews)</h2>
-            <p>Se o seu bloco precisa de controles visuais durante a edição (como botões de exclusão, seletores de cor, abas ou inputs de configuração que não devem aparecer no site público), utilize uma <strong>NodeView</strong>:</p>
-
-            <div class="info">
-                <strong>Componentes Especiais da NodeView:</strong>
-                <ul>
-                    <li><code>NodeViewWrapper</code>: Container obrigatório que encapsula o nó no DOM do Vue.</li>
-                    <li><code>NodeViewContent</code>: Elemento que diz ao Tiptap onde o autor tem permissão para digitar texto dentro do bloco.</li>
-                    <li><code>updateAttributes()</code>: Função utilitária que altera os atributos do nó de forma reativa.</li>
-                </ul>
-            </div>
-
-            <div class="example-box">
-                <h4>Exemplo de Componente Vue em JavaScript Puro:</h4>
-                <pre><code class="code-label">JAVASCRIPT</code>const { NodeViewWrapper, NodeViewContent, Vue } = window.LunarEditor;
-const { h } = Vue;
-
-const CardComponent = {
-    props: ['node', 'updateAttributes', 'deleteNode'],
-    setup(props) {
-        return () => h(NodeViewWrapper, { class: `card-box card-${props.node.attrs.tipo}` }, [
-            // Barra de ferramentas administrativa (invisível no front-end)
-            h('div', { class: 'card-admin-bar', contenteditable: 'false' }, [
-                h('span', 'CARD PERSONALIZADO'),
-                h('button', {
-                    type: 'button',
-                    onClick: () => props.updateAttributes({ tipo: 'sucesso' })
-                }, 'Mudar para Verde'),
-                h('button', {
-                    type: 'button',
-                    class: 'btn-delete',
-                    onClick: () => props.deleteNode()
-                }, '🗑️')
-            ]),
-
-            // Área livre onde o autor digita o texto
-            h(NodeViewContent, { class: 'card-conteudo' })
-        ]);
-    }
-};</pre>
-            </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="registro-api">
-            <h2>Registrando no Editor (window.LunarEditor)</h2>
-            <p>O objeto global <code>window.LunarEditor</code> é a ponte de entrada para registrar extensões fornecidas pelo seu plugin:</p>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Método</th>
-                        <th>Parâmetros</th>
-                        <th>Descrição</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><code>registerBlock()</code></td>
-                        <td><code>blockConfig</code> (Object)</td>
-                        <td>Registra o bloco e cria o botão correspondente no Mega-Menu "Inserir Bloco".</td>
-                    </tr>
-                    <tr>
-                        <td><code>registerToolbarButton()</code></td>
-                        <td><code>buttonConfig</code> (Object)</td>
-                        <td>Adiciona um botão de acesso rápido diretamente na barra superior da Toolbar.</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <h3>Configuração de Registro de Bloco (<code>registerBlock</code>):</h3>
-            <pre><code class="code-label">JAVASCRIPT</code>window.LunarEditor.registerBlock({
-    name: 'nomeDoNo',               // Nome declarado no Node.create()
-    category: 'Estrutura & Layout', // Categoria no Mega-Menu
-    title: 'Título do Botão',       // Título exibido no menu
-    description: 'Breve resumo',    // Descrição auxiliar do recurso
-    extension: MinhaExtensaoNode,   // A classe de extensão criada
-    action: (editor) => {           // Ação executada ao clicar no botão
-        editor.chain().focus().insertContent({
-            type: 'nomeDoNo',
-            attrs: { /* atributos iniciais */ },
-            content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Texto inicial...' }] }]
-        }).run();
-    }
-});</pre>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="posicionamento">
-            <h2>Posicionamento de Ações na Interface</h2>
-            <p>O Lunar Base permite que o plugin decida onde seus botões devem aparecer na tela de edição:</p>
-
-            <div class="example-box">
-                <h4>1. Inserir em Coluna Nativa Existente</h4>
-                <p>Use <code>category: 'Estrutura & Layout'</code> ou <code>category: 'Mídia & Conteúdo'</code> para agrupar o botão junto aos blocos padrão do sistema.</p>
-            </div>
-
-            <div class="example-box">
-                <h4>2. Criar Nova Coluna Temática</h4>
-                <p>Definir qualquer outro nome em <code>category</code> (ex: <code>'E-commerce'</code>, <code>'Formulários'</code>) cria uma nova coluna temática no Mega-Menu automaticamente.</p>
-            </div>
-
-            <div class="example-box">
-                <h4>3. Botão Direto na Barra Superior</h4>
-                <p>Para ferramentas globais de texto ou utilitários rápidos, utilize <code>registerToolbarButton()</code>:</p>
-                <pre><code class="code-label">JAVASCRIPT</code>window.LunarEditor.registerToolbarButton({
-    name: 'meu_utilitario',
-    title: 'Traduzir Texto',
-    icon: '🌐', // Texto, emoji ou caractere
-    action: (editor) => {
-        // Executa comandos no editor ativo
-        const textoSelecionado = editor.state.doc.textBetween(
-            editor.state.selection.from,
-            editor.state.selection.to
-        );
-        alert(`Texto selecionado: ${textoSelecionado}`);
-    }
-});</pre>
-            </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="exemplo-pratico">
-            <h2>Exemplo Prático Completo</h2>
-            <p>Este exemplo demonstra a criação de um plugin completo que adiciona um bloco de <strong>Caixa de Destaque com Autor</strong>.</p>
-
-            <h4>1. Service Provider do Plugin (<code>MeuPluginServiceProvider.php</code>):</h4>
-            <pre><code class="code-label">PHP</code>namespace Plugins\MeuDestaque;
-
-use Illuminate\Support\ServiceProvider;
-use App\Services\EditorManager;
-
-class MeuDestaqueServiceProvider extends ServiceProvider
-{
-    public function boot(): void
-    {
-        // Injeta o script do editor no painel admin
-        EditorManager::registerScript(asset('plugins/meu-destaque/js/destaque-block.js'));
-
-        // Injeta o CSS correspondente no painel admin
-        EditorManager::registerStyle(asset('plugins/meu-destaque/css/editor.css'));
-
-        // Enfileira o CSS para exibição correta no site público
-        addStyle('meu-destaque-front', asset('plugins/meu-destaque/css/front.css'), [], '1.0.0');
-    }
-}</pre>
-
-            <h4>2. Script do Bloco (<code>public/plugins/meu-destaque/js/destaque-block.js</code>):</h4>
-            <pre><code class="code-label">JAVASCRIPT</code>(function() {
-    'use strict';
-
-    if (!window.LunarEditor) return;
-
-    const { Node, mergeAttributes, VueNodeViewRenderer, NodeViewWrapper, NodeViewContent, Vue } = window.LunarEditor;
-    const { h } = Vue;
-
-    // Componente Vue da NodeView
-    const DestaqueComponent = {
-        props: ['node', 'updateAttributes'],
-        setup(props) {
-            return () => h(NodeViewWrapper, { class: 'plugin-destaque-box' }, [
-                h('div', { class: 'plugin-destaque-bar', contenteditable: 'false' }, [
-                    h('span', '⭐ DESTAQUE ESPECIAL'),
-                    h('button', {
-                        type: 'button',
-                        onClick: () => {
-                            const autor = prompt('Autor da frase:', props.node.attrs.autor);
-                            if (autor !== null) props.updateAttributes({ autor });
-                        }
-                    }, 'Definir Autor')
-                ]),
-                // Área onde o autor escreve o texto livre
-                h(NodeViewContent, { class: 'plugin-destaque-texto' }),
-                h('footer', { class: 'plugin-destaque-footer', contenteditable: 'false' }, `— ${props.node.attrs.autor || 'Anônimo'}`)
-            ]);
-        }
-    };
-
-    // Extensão do Nó Tiptap
-    const DestaqueExtension = Node.create({
-        name: 'caixaDestaque',
-        group: 'block',
-        content: 'block+',
-        defining: true,
-
-        addAttributes() {
-            return {
-                autor: { default: '' }
-            };
-        },
-
-        parseHTML() {
-            return [{ tag: 'div[data-type="caixa-destaque"]' }];
-        },
-
-        renderHTML({ HTMLAttributes }) {
-            return [
-                'div',
-                mergeAttributes(HTMLAttributes, {
-                    class: 'lunar-caixa-destaque',
-                    'data-type': 'caixa-destaque'
-                }),
-                ['div', { class: 'lunar-destaque-conteudo' }, 0],
-                HTMLAttributes.autor ? ['footer', { class: 'lunar-destaque-autor' }, `— ${HTMLAttributes.autor}`] : ''
-            ];
-        },
-
-        addNodeView() {
-            return VueNodeViewRenderer(DestaqueComponent);
-        }
-    });
-
-    // Registro no Menu de Blocos
-    window.LunarEditor.registerBlock({
-        name: 'caixaDestaque',
-        category: 'Estrutura & Layout',
-        title: 'Caixa de Destaque',
-        description: 'Citação destacada com identificação de autor',
-        extension: DestaqueExtension,
-        action: (editor) => {
-            editor.chain().focus().insertContent({
-                type: 'caixaDestaque',
-                attrs: { autor: 'Nome do Autor' },
-                content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Escreva a frase de destaque...' }] }]
-            }).run();
-        }
-    });
-})();</pre>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════════ -->
-        <section id="boas-praticas">
-            <h2>Boas Práticas de Desenvolvimento</h2>
-
-            <div class="warning">
-                <strong>⚠️ Isolamento de CSS Obrigatório:</strong>
-                <p>Nunca aplique estilos genéricos soltos (ex: <code>p { ... }</code> ou <code>button { ... }</code>). Todas as regras de estilo de um plugin devem começar obrigatoriamente com a classe container do seu próprio bloco para não quebrar outros elementos do painel ou dos temas:</p>
-                <pre><code class="code-label">CSS</code>/* Correto: totalmente encapsulado pelo prefixo do plugin */
-.plugin-destaque-box {
-    background: #f8fafc;
-    border-left: 4px solid #3b82f6;
-    padding: 16px;
-    border-radius: 6px;
-}
-
-.plugin-destaque-box button {
-    background: #e2e8f0;
-    font-size: 11px;
-}</pre>
-            </div>
-
-            <ul class="steps">
-                <li><strong>Utilize <code>contenteditable="false"</code> em Elementos de Interface:</strong> Todo botão, cabeçalho de card, selo ou controle administrativo dentro da sua NodeView deve possuir o atributo <code>contenteditable="false"</code>. Isso impede que a digitação do autor invada os botões.</li>
-                <li><strong>Evite Tags HTML Fantasmas:</strong> No método <code>renderHTML()</code>, só gere tags secundárias (como <code>&lt;footer&gt;</code> ou <code>&lt;figcaption&gt;</code>) se os atributos correspondentes realmente possuírem valor preenchido.</li>
-                <li><strong>Transações Atômicas:</strong> Ao manipular a árvore de nós via comandos personalizados, agrupe as alterações em uma única transação do ProseMirror (<code>state.tr</code>) para manter a pilha de Desfazer/Refazer (Undo/Redo) consistente.</li>
-            </ul>
-        </section>
-
-        <footer>
-            <p><strong>Estendendo o Editor de Blocos - Lunar Base v2.0.0</strong></p>
-            <p data-footer-info>Última atualização: Setembro/2026 | &copy; 2026 Cau Guanabara</p>
-        </footer>
-    </div>
-</body>
+<html lang="pt-BR" dir="ltr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Estendendo o Editor de Blocos | Lunar Base</title>
+    <meta name="description" content="Documentação técnica para desenvolvedores do Lunar Base">
+    <meta name="generator" content="VitePress v1.6.4">
+    <link rel="preload stylesheet" href="/tutorials/assets/style.C9gCx9aT.css" as="style">
+    <link rel="preload stylesheet" href="/tutorials/vp-icons.css" as="style">
+    
+    <script type="module" src="/tutorials/assets/app.DKfFZCKK.js"></script>
+    <link rel="preload" href="/tutorials/assets/inter-roman-latin.Di8DUHzh.woff2" as="font" type="font/woff2" crossorigin="">
+    <link rel="modulepreload" href="/tutorials/assets/chunks/theme.BFIrAtwm.js">
+    <link rel="modulepreload" href="/tutorials/assets/chunks/framework.f39St4E4.js">
+    <link rel="modulepreload" href="/tutorials/assets/block-editor.md.DcUmBWmL.lean.js">
+    <script id="check-dark-mode">(()=>{const e=localStorage.getItem("vitepress-theme-appearance")||"auto",a=window.matchMedia("(prefers-color-scheme: dark)").matches;(!e||e==="auto"?a:e==="dark")&&document.documentElement.classList.add("dark")})();</script>
+    <script id="check-mac-os">document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
+  </head>
+  <body>
+    <div id="app"><div class="Layout" data-v-5d98c3a5><!--[--><!--]--><!--[--><span tabindex="-1" data-v-0b0ada53></span><a href="#VPContent" class="VPSkipLink visually-hidden" data-v-0b0ada53>Skip to content</a><!--]--><!----><header class="VPNav" data-v-5d98c3a5 data-v-ae24b3ad><div class="VPNavBar" data-v-ae24b3ad data-v-6aa21345><div class="wrapper" data-v-6aa21345><div class="container" data-v-6aa21345><div class="title" data-v-6aa21345><div class="VPNavBarTitle has-sidebar" data-v-6aa21345 data-v-1168a8e4><a class="title" href="/tutorials/" data-v-1168a8e4><!--[--><!--]--><!----><span data-v-1168a8e4>Lunar Base</span><!--[--><!--]--></a></div></div><div class="content" data-v-6aa21345><div class="content-body" data-v-6aa21345><!--[--><!--]--><div class="VPNavBarSearch search" data-v-6aa21345><!--[--><!----><div id="local-search"><button type="button" class="DocSearch DocSearch-Button" aria-label="Pesquisar"><span class="DocSearch-Button-Container"><span class="vp-icon DocSearch-Search-Icon"></span><span class="DocSearch-Button-Placeholder">Pesquisar</span></span><span class="DocSearch-Button-Keys"><kbd class="DocSearch-Button-Key"></kbd><kbd class="DocSearch-Button-Key">K</kbd></span></button></div><!--]--></div><nav aria-labelledby="main-nav-aria-label" class="VPNavBarMenu menu" data-v-6aa21345 data-v-dc692963><span id="main-nav-aria-label" class="visually-hidden" data-v-dc692963> Main Navigation </span><!--[--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/tutorials/" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Início</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/tutorials/plugins.html" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Plugins</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink" href="/tutorials/themes.html" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Temas</span><!--]--></a><!--]--><!--[--><a class="VPLink link VPNavBarMenuLink active" href="/tutorials/block-editor.html" tabindex="0" data-v-dc692963 data-v-e56f3d57><!--[--><span data-v-e56f3d57>Editor de Blocos</span><!--]--></a><!--]--><!--]--></nav><!----><div class="VPNavBarAppearance appearance" data-v-6aa21345 data-v-6c893767><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-6c893767 data-v-5337faa4 data-v-1d5665e3><span class="check" data-v-1d5665e3><span class="icon" data-v-1d5665e3><!--[--><span class="vpi-sun sun" data-v-5337faa4></span><span class="vpi-moon moon" data-v-5337faa4></span><!--]--></span></span></button></div><div class="VPSocialLinks VPNavBarSocialLinks social-links" data-v-6aa21345 data-v-0394ad82 data-v-7bc22406><!--[--><a class="VPSocialLink no-icon" href="https://github.com/caugbr/lunar-base" aria-label="github" target="_blank" rel="noopener" data-v-7bc22406 data-v-bd121fe5><span class="vpi-social-github"></span></a><!--]--></div><div class="VPFlyout VPNavBarExtra extra" data-v-6aa21345 data-v-bb2aa2f0 data-v-cf11d7a2><button type="button" class="button" aria-haspopup="true" aria-expanded="false" aria-label="extra navigation" data-v-cf11d7a2><span class="vpi-more-horizontal icon" data-v-cf11d7a2></span></button><div class="menu" data-v-cf11d7a2><div class="VPMenu" data-v-cf11d7a2 data-v-b98bc113><!----><!--[--><!--[--><!----><div class="group" data-v-bb2aa2f0><div class="item appearance" data-v-bb2aa2f0><p class="label" data-v-bb2aa2f0>Aparência</p><div class="appearance-action" data-v-bb2aa2f0><button class="VPSwitch VPSwitchAppearance" type="button" role="switch" title aria-checked="false" data-v-bb2aa2f0 data-v-5337faa4 data-v-1d5665e3><span class="check" data-v-1d5665e3><span class="icon" data-v-1d5665e3><!--[--><span class="vpi-sun sun" data-v-5337faa4></span><span class="vpi-moon moon" data-v-5337faa4></span><!--]--></span></span></button></div></div></div><div class="group" data-v-bb2aa2f0><div class="item social-links" data-v-bb2aa2f0><div class="VPSocialLinks social-links-list" data-v-bb2aa2f0 data-v-7bc22406><!--[--><a class="VPSocialLink no-icon" href="https://github.com/caugbr/lunar-base" aria-label="github" target="_blank" rel="noopener" data-v-7bc22406 data-v-bd121fe5><span class="vpi-social-github"></span></a><!--]--></div></div></div><!--]--><!--]--></div></div></div><!--[--><!--]--><button type="button" class="VPNavBarHamburger hamburger" aria-label="mobile navigation" aria-expanded="false" aria-controls="VPNavScreen" data-v-6aa21345 data-v-e5dd9c1c><span class="container" data-v-e5dd9c1c><span class="top" data-v-e5dd9c1c></span><span class="middle" data-v-e5dd9c1c></span><span class="bottom" data-v-e5dd9c1c></span></span></button></div></div></div></div><div class="divider" data-v-6aa21345><div class="divider-line" data-v-6aa21345></div></div></div><!----></header><div class="VPLocalNav has-sidebar empty" data-v-5d98c3a5 data-v-a6f0e41e><div class="container" data-v-a6f0e41e><button class="menu" aria-expanded="false" aria-controls="VPSidebarNav" data-v-a6f0e41e><span class="vpi-align-left menu-icon" data-v-a6f0e41e></span><span class="menu-text" data-v-a6f0e41e>Menu</span></button><div class="VPLocalNavOutlineDropdown" style="--vp-vh:0px;" data-v-a6f0e41e data-v-8a42e2b4><button data-v-8a42e2b4>Voltar ao topo</button><!----></div></div></div><aside class="VPSidebar" data-v-5d98c3a5 data-v-319d5ca6><div class="curtain" data-v-319d5ca6></div><nav class="nav" id="VPSidebarNav" aria-labelledby="sidebar-aria-label" tabindex="-1" data-v-319d5ca6><span class="visually-hidden" id="sidebar-aria-label" data-v-319d5ca6> Sidebar Navigation </span><!--[--><!--]--><!--[--><div class="no-transition group" data-v-c40bc020><section class="VPSidebarItem level-0" data-v-c40bc020 data-v-b3fd67f8><div class="item" role="button" tabindex="0" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><h2 class="text" data-v-b3fd67f8>Introdução</h2><!----></div><div class="items" data-v-b3fd67f8><!--[--><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Visão Geral</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-c40bc020><section class="VPSidebarItem level-0" data-v-c40bc020 data-v-b3fd67f8><div class="item" role="button" tabindex="0" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><h2 class="text" data-v-b3fd67f8>Addons</h2><!----></div><div class="items" data-v-b3fd67f8><!--[--><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/plugins.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Desenvolvimento de Plugins</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/themes.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Desenvolvimento de Temas</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-c40bc020><section class="VPSidebarItem level-0 has-active" data-v-c40bc020 data-v-b3fd67f8><div class="item" role="button" tabindex="0" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><h2 class="text" data-v-b3fd67f8>Extensibilidade & Interface</h2><!----></div><div class="items" data-v-b3fd67f8><!--[--><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/block-editor.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Editor de Blocos (Tiptap)</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/hooks-and-events.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Hooks e Eventos</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/admin-extensions.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Menu Admin, Dashboard e RBAC</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><div class="no-transition group" data-v-c40bc020><section class="VPSidebarItem level-0" data-v-c40bc020 data-v-b3fd67f8><div class="item" role="button" tabindex="0" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><h2 class="text" data-v-b3fd67f8>Dados, API & Assets</h2><!----></div><div class="items" data-v-b3fd67f8><!--[--><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/settings-options.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Settings e Options</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/routes-and-api.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Rotas Dinâmicas e API REST</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/assets-shortcodes-render.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Assets, Shortcodes e Render</p><!--]--></a><!----></div><!----></div><div class="VPSidebarItem level-1 is-link" data-v-b3fd67f8><div class="item" data-v-b3fd67f8><div class="indicator" data-v-b3fd67f8></div><a class="VPLink link link" href="/tutorials/config-and-components.html" data-v-b3fd67f8><!--[--><p class="text" data-v-b3fd67f8>Arquivos de Config e Componentes</p><!--]--></a><!----></div><!----></div><!--]--></div></section></div><!--]--><!--[--><!--]--></nav></aside><div class="VPContent has-sidebar" id="VPContent" data-v-5d98c3a5 data-v-1428d186><div class="VPDoc has-sidebar has-aside" data-v-1428d186 data-v-39a288b8><!--[--><!--]--><div class="container" data-v-39a288b8><div class="aside" data-v-39a288b8><div class="aside-curtain" data-v-39a288b8></div><div class="aside-container" data-v-39a288b8><div class="aside-content" data-v-39a288b8><div class="VPDocAside" data-v-39a288b8 data-v-3f215769><!--[--><!--]--><!--[--><!--]--><nav aria-labelledby="doc-outline-aria-label" class="VPDocAsideOutline" data-v-3f215769 data-v-a5bbad30><div class="content" data-v-a5bbad30><div class="outline-marker" data-v-a5bbad30></div><div aria-level="2" class="outline-title" id="doc-outline-aria-label" role="heading" data-v-a5bbad30>Nesta página</div><ul class="VPDocOutlineItem root" data-v-a5bbad30 data-v-b933a997><!--[--><!--]--></ul></div></nav><!--[--><!--]--><div class="spacer" data-v-3f215769></div><!--[--><!--]--><!----><!--[--><!--]--><!--[--><!--]--></div></div></div></div><div class="content" data-v-39a288b8><div class="content-container" data-v-39a288b8><!--[--><!--]--><main class="main" data-v-39a288b8><div style="position:relative;" class="vp-doc _tutorials_block-editor" data-v-39a288b8><div><h1 id="estendendo-o-editor-de-blocos" tabindex="-1">Estendendo o Editor de Blocos <a class="header-anchor" href="#estendendo-o-editor-de-blocos" aria-label="Permalink to &quot;Estendendo o Editor de Blocos&quot;">​</a></h1><p>O editor de conteúdo do <strong>Lunar Base</strong> é construído com <strong>Tiptap (ProseMirror)</strong> e <strong>Vue 3</strong>, operando com armazenamento dual (<code>content_json</code> + <code>content</code>). Plugins e temas podem injetar novos blocos, NodeViews em Vue e botões na barra de ferramentas em tempo de execução sem recompilar o Core.</p><hr><h2 id="_1-modelo-de-dados-content-json-vs-content" tabindex="-1">1. Modelo de Dados (<code>content_json</code> vs <code>content</code>) <a class="header-anchor" href="#_1-modelo-de-dados-content-json-vs-content" aria-label="Permalink to &quot;1. Modelo de Dados (`content_json` vs `content`)&quot;">​</a></h2><table tabindex="0"><thead><tr><th style="text-align:left;">Campo</th><th style="text-align:left;">Formato</th><th style="text-align:left;">Finalidade</th></tr></thead><tbody><tr><td style="text-align:left;"><code>content_json</code></td><td style="text-align:left;">JSON</td><td style="text-align:left;">Árvore de nós do ProseMirror usada pelo <code>&lt;x-editor /&gt;</code> para reabrir e editar blocos no painel.</td></tr><tr><td style="text-align:left;"><code>content</code></td><td style="text-align:left;">HTML</td><td style="text-align:left;">HTML final pré-renderizado e higienizado (<code>ContentHelper::sanitizeForStorage()</code>), exibido nas views públicas.</td></tr></tbody></table><blockquote><p><strong>Recursos nativos do <code>&lt;x-editor&gt;</code>:</strong></p><ul><li><strong>Auto-save local</strong> (<code>editor-autosave.js</code>, controlado por <code>editor.autosave_local</code>) e alerta de alterações não salvas (<code>form.warn-changes</code>);</li><li><strong>Parâmetros do componente:</strong> suporta <code>toolbarTop</code> (toolbar fixa no scroll) e <code>minHeight</code>, além de modo maximizado (escrita sem distrações) e modais de mídia integrados;</li><li><strong>Retrocompatibilidade:</strong> detecta conteúdo legado do TinyMCE com opção de conversão;</li><li><strong>Bloco resiliente:</strong> caso um plugin seja desativado, blocos pertencentes a ele não quebram o conteúdo no editor.</li></ul></blockquote><hr><h2 id="_2-registrando-scripts-e-estilos-editormanager" tabindex="-1">2. Registrando Scripts e Estilos (<code>EditorManager</code>) <a class="header-anchor" href="#_2-registrando-scripts-e-estilos-editormanager" aria-label="Permalink to &quot;2. Registrando Scripts e Estilos (`EditorManager`)&quot;">​</a></h2><p>No <code>boot()</code> do ServiceProvider do seu plugin ou tema, utilize <code>App\Services\EditorManager</code>:</p><div class="language-php vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">php</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">use</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> App\Services\EditorManager</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">public</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> function</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> boot</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">()</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">:</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> void</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">{</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    // Carregados dentro da tela de edição do painel</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    EditorManager</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">::</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">registerScript</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">asset</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;plugins/meu-plugin/js/meu-bloco.js&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">));</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    EditorManager</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">::</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">registerStyle</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">asset</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;plugins/meu-plugin/css/editor.css&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">));</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">    // CSS público para renderização no site</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">    addStyle</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;meu-plugin-front&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">asset</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;plugins/meu-plugin/css/front.css&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">));</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}</span></span></code></pre></div><h3 id="mapeamento-de-blocos-no-plugin-json" tabindex="-1">Mapeamento de blocos no <code>plugin.json</code> <a class="header-anchor" href="#mapeamento-de-blocos-no-plugin-json" aria-label="Permalink to &quot;Mapeamento de blocos no `plugin.json`&quot;">​</a></h3><p>Declare os tipos de nós adicionados pelo plugin na chave <code>editorBlocks</code> do <code>plugin.json</code>:</p><div class="language-json vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">json</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">{</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    &quot;name&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;Meu Plugin&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">    &quot;editorBlocks&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: [</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&quot;caixaDestaque&quot;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">]</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">}</span></span></code></pre></div><p>O método <code>EditorManager::editorBlocksMap()</code> lê os manifestos de todos os plugins (<code>allPluginsManifests()</code>) e permite ao editor identificar qual plugin fornece um bloco caso ele esteja desativado, exibindo um atalho direto para ativação.</p><hr><h2 id="_3-anatomia-de-um-bloco-tiptap-window-lunareditor" tabindex="-1">3. Anatomia de um Bloco Tiptap (<code>window.LunarEditor</code>) <a class="header-anchor" href="#_3-anatomia-de-um-bloco-tiptap-window-lunareditor" aria-label="Permalink to &quot;3. Anatomia de um Bloco Tiptap (`window.LunarEditor`)&quot;">​</a></h2><p>O Core expõe o motor do editor globalmente em <code>window.LunarEditor</code>:</p><ul><li><code>Node</code>, <code>mergeAttributes</code></li><li><code>VueNodeViewRenderer</code>, <code>NodeViewWrapper</code>, <code>NodeViewContent</code>, <code>Vue</code></li><li><code>registerBlock(config)</code> e <code>registerToolbarButton(config)</code></li></ul><div class="language-javascript vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">javascript</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">function</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> () {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">    &#39;use strict&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> (</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">!</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">window.LunarEditor) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">Node</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">mergeAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> window.LunarEditor;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">    const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> MeuBloco</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> Node.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">create</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        name: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;meuBloco&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        group: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;block&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        content: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;block+&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        defining: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        draggable: </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">true</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">        addAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">() {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">            return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                tipo: { default: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;info&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">            };</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        },</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">        parseHTML</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">() {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">            return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> [{ tag: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;div[data-type=&quot;meu-bloco&quot;]&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }];</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        },</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">        renderHTML</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({ </span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;">HTMLAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">            return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> [</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">                &#39;div&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                mergeAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(HTMLAttributes, {</span></span>
+<span class="line"><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">                    &#39;data-type&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;meu-bloco&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                    class: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">`lunar-meu-bloco lunar-meu-bloco--${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">HTMLAttributes</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">tipo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">}`</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                }),</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">                0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">// Onde o conteúdo editável interno será renderizado</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">            ];</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    });</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    window.LunarEditor.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">registerBlock</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        name: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;meuBloco&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        category: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Estrutura &amp; Layout&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">// Ou crie uma nova categoria temática</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        title: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Meu Bloco&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        description: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Bloco personalizado&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        extension: MeuBloco,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">        action</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;">editor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">            editor.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">chain</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">().</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">focus</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">().</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">insertContent</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;meuBloco&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                attrs: { tipo: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;info&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                content: [{ type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;paragraph&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, content: [{ type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;text&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, text: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Conteúdo inicial...&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }] }],</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">            }).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">run</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">();</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    });</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">})();</span></span></code></pre></div><hr><h2 id="_4-interfaces-reativas-com-vue-nodeviews" tabindex="-1">4. Interfaces Reativas com Vue (NodeViews) <a class="header-anchor" href="#_4-interfaces-reativas-com-vue-nodeviews" aria-label="Permalink to &quot;4. Interfaces Reativas com Vue (NodeViews)&quot;">​</a></h2><p>Quando o bloco precisa de controles administrativos apenas durante a edição (botões, seletores, inputs), utilize <code>VueNodeViewRenderer</code> com <code>NodeViewWrapper</code> e <code>NodeViewContent</code>:</p><div class="language-javascript vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">javascript</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">Node</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">mergeAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">VueNodeViewRenderer</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">NodeViewWrapper</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">NodeViewContent</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">Vue</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> window.LunarEditor;</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">const</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> { </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;">h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> } </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> Vue;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">const</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF;"> CardComponent</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;"> =</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    props: [</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;node&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;updateAttributes&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;deleteNode&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">],</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">    setup</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;">props</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) {</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">        return</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;"> h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(NodeViewWrapper, { class: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">`plugin-card-box is-${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">props</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">node</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">attrs</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">.</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">tipo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">}`</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }, [</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">            // Sempre use contenteditable=&quot;false&quot; nos controles administrativos</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">            h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;div&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, { class: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;plugin-card-bar&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, contenteditable: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;false&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }, [</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;span&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;CARD&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">),</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;button&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                    type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;button&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                    onClick</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> props.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">updateAttributes</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({ tipo: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;destaque&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                }, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Destacar&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">),</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;button&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">, {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                    type: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;button&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">                    onClick</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: () </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> props.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">deleteNode</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">                }, </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Remover&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">            ]),</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D;">            // Área editável pelo autor</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">            h</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(NodeViewContent, { class: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;plugin-card-content&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> }),</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        ]);</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">};</span></span></code></pre></div><hr><h2 id="_5-botoes-diretos-na-toolbar" tabindex="-1">5. Botões Diretos na Toolbar <a class="header-anchor" href="#_5-botoes-diretos-na-toolbar" aria-label="Permalink to &quot;5. Botões Diretos na Toolbar&quot;">​</a></h2><p>Para ações rápidas diretamente na barra superior do editor:</p><div class="language-javascript vp-adaptive-theme"><button title="Copy Code" class="copy"></button><span class="lang">javascript</span><pre class="shiki shiki-themes github-light github-dark vp-code" tabindex="0"><code><span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">window.LunarEditor.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">registerToolbarButton</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">({</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    name: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;meu_botao&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    title: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;Inserir Assinatura&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    icon: </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;✍️&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">,</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">    action</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">: (</span><span style="--shiki-light:#E36209;--shiki-dark:#FFAB70;">editor</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">) </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583;">=&gt;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;"> {</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">        editor.</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">chain</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">().</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">focus</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">().</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">insertContent</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">(</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF;">&#39;&lt;p&gt;— Equipe Editorial&lt;/p&gt;&#39;</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">).</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0;">run</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">();</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">    },</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8;">});</span></span></code></pre></div><hr><h2 id="_6-boas-praticas" tabindex="-1">6. Boas Práticas <a class="header-anchor" href="#_6-boas-praticas" aria-label="Permalink to &quot;6. Boas Práticas&quot;">​</a></h2><ul><li><strong>Encapsule o CSS:</strong> prefixe todas as regras do bloco (ex: <code>.plugin-card-box button</code>) para não vazar estilos para a interface do painel ou temas.</li><li><strong>Use <code>contenteditable=&quot;false&quot;</code>:</strong> proteja cabeçalhos, selos e botões da NodeView para impedir que a digitação invada os controles.</li><li><strong>Evite tags vazias no <code>renderHTML()</code>:</strong> só emita elementos auxiliares se os respectivos atributos estiverem preenchidos.</li></ul></div></div></main><footer class="VPDocFooter" data-v-39a288b8 data-v-e257564d><!--[--><!--]--><!----><nav class="prev-next" aria-labelledby="doc-footer-aria-label" data-v-e257564d><span class="visually-hidden" id="doc-footer-aria-label" data-v-e257564d>Pager</span><div class="pager" data-v-e257564d><a class="VPLink link pager-link prev" href="/tutorials/themes.html" data-v-e257564d><!--[--><span class="desc" data-v-e257564d>Anterior</span><span class="title" data-v-e257564d>Desenvolvimento de Temas</span><!--]--></a></div><div class="pager" data-v-e257564d><a class="VPLink link pager-link next" href="/tutorials/hooks-and-events.html" data-v-e257564d><!--[--><span class="desc" data-v-e257564d>Próxima</span><span class="title" data-v-e257564d>Hooks e Eventos</span><!--]--></a></div></nav></footer><!--[--><!--]--></div></div></div><!--[--><!--]--></div></div><footer class="VPFooter has-sidebar" data-v-5d98c3a5 data-v-e315a0ad><div class="container" data-v-e315a0ad><p class="message" data-v-e315a0ad>Distribuído sob a licença MIT.</p><p class="copyright" data-v-e315a0ad>© 2026 Cau Guanabara</p></div></footer><!--[--><!--]--></div></div>
+    <script>window.__VP_HASH_MAP__=JSON.parse("{\"admin-extensions.md\":\"BsbAkaz3\",\"assets-shortcodes-render.md\":\"DLI7YRgO\",\"block-editor.md\":\"DcUmBWmL\",\"config-and-components.md\":\"DzLZOwf0\",\"hooks-and-events.md\":\"QlH68t0P\",\"index.md\":\"yYshQmFI\",\"plugins.md\":\"DFlQWX1j\",\"routes-and-api.md\":\"D3tbLuFi\",\"settings-options.md\":\"y5Rllgh7\",\"themes.md\":\"DS7hcMtw\"}");window.__VP_SITE_DATA__=JSON.parse("{\"lang\":\"pt-BR\",\"dir\":\"ltr\",\"title\":\"Lunar Base\",\"description\":\"Documentação técnica para desenvolvedores do Lunar Base\",\"base\":\"/tutorials/\",\"head\":[],\"router\":{\"prefetchLinks\":true},\"appearance\":true,\"themeConfig\":{\"nav\":[{\"text\":\"Início\",\"link\":\"/\"},{\"text\":\"Plugins\",\"link\":\"/plugins\"},{\"text\":\"Temas\",\"link\":\"/themes\"},{\"text\":\"Editor de Blocos\",\"link\":\"/block-editor\"}],\"sidebar\":[{\"text\":\"Introdução\",\"items\":[{\"text\":\"Visão Geral\",\"link\":\"/\"}]},{\"text\":\"Addons\",\"items\":[{\"text\":\"Desenvolvimento de Plugins\",\"link\":\"/plugins\"},{\"text\":\"Desenvolvimento de Temas\",\"link\":\"/themes\"}]},{\"text\":\"Extensibilidade & Interface\",\"items\":[{\"text\":\"Editor de Blocos (Tiptap)\",\"link\":\"/block-editor\"},{\"text\":\"Hooks e Eventos\",\"link\":\"/hooks-and-events\"},{\"text\":\"Menu Admin, Dashboard e RBAC\",\"link\":\"/admin-extensions\"}]},{\"text\":\"Dados, API & Assets\",\"items\":[{\"text\":\"Settings e Options\",\"link\":\"/settings-options\"},{\"text\":\"Rotas Dinâmicas e API REST\",\"link\":\"/routes-and-api\"},{\"text\":\"Assets, Shortcodes e Render\",\"link\":\"/assets-shortcodes-render\"},{\"text\":\"Arquivos de Config e Componentes\",\"link\":\"/config-and-components\"}]}],\"search\":{\"provider\":\"local\",\"options\":{\"locales\":{\"root\":{\"translations\":{\"button\":{\"buttonText\":\"Pesquisar\",\"buttonAriaLabel\":\"Pesquisar\"},\"modal\":{\"displayDetails\":\"Mostrar detalhes\",\"resetButtonTitle\":\"Limpar pesquisa\",\"backButtonTitle\":\"Fechar pesquisa\",\"noResultsText\":\"Nenhum resultado encontrado para\",\"footer\":{\"selectText\":\"Selecionar\",\"navigateText\":\"Navegar\",\"closeText\":\"Fechar\"}}}}}}},\"outline\":{\"label\":\"Nesta página\",\"level\":[2,3]},\"docFooter\":{\"prev\":\"Anterior\",\"next\":\"Próxima\"},\"darkModeSwitchLabel\":\"Aparência\",\"sidebarMenuLabel\":\"Menu\",\"returnToTopLabel\":\"Voltar ao topo\",\"socialLinks\":[{\"icon\":\"github\",\"link\":\"https://github.com/caugbr/lunar-base\"}],\"footer\":{\"message\":\"Distribuído sob a licença MIT.\",\"copyright\":\"© 2026 Cau Guanabara\"},\"vite\":{\"build\":{\"emptyOutDir\":true}}},\"locales\":{},\"scrollOffset\":134,\"cleanUrls\":false}");</script>
+    
+  </body>
 </html>

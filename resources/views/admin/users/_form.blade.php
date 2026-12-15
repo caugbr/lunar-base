@@ -29,6 +29,7 @@
             label="Email"
             :value="$user->email"
             required
+            autocomplete="new-email"
         />
     </div>
 
@@ -39,6 +40,7 @@
             :label="$isEdit ? 'Nova senha' : 'Senha'"
             :required="!$isEdit"
             :help="$isEdit ? 'Deixe em branco para manter a senha atual' : null"
+            autocomplete="new-password"
         />
 
         @php

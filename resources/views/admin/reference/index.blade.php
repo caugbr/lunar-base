@@ -31,7 +31,7 @@
     /* ===== GRID DE CARTÕES ===== */
     .reference-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
         gap: 1.5rem;
     }
 
@@ -202,7 +202,7 @@
         <div class="reference-card">
             <div class="reference-card-header">
                 <div class="reference-card-icon">
-                    <x-lucide-file-text class="lucid-icon" />
+                    <x-lucide-scroll-text class="lucid-icon" />
                 </div>
                 <h4 class="reference-card-title">Logs de Auditoria</h4>
             </div>
@@ -218,10 +218,10 @@
             </div>
         </div>
 
-        {{-- <div class="reference-card">
+        <div class="reference-card">
             <div class="reference-card-header">
                 <div class="reference-card-icon">
-                    <x-lucide-school class="lucid-icon" />
+                    <x-lucide-file-text class="lucid-icon" />
                 </div>
                 <h4 class="reference-card-title">Tutoriais do Sistema</h4>
             </div>
@@ -236,7 +236,7 @@
                     Ver Tutoriais
                 </a>
             </div>
-        </div> --}}
+        </div>
 
     </div>
 </div>

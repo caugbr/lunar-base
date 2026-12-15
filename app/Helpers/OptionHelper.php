@@ -33,3 +33,9 @@ if (!function_exists('setOption')) {
         );
     }
 }
+
+if (!function_exists('deleteOption')) {
+    function deleteOption($key) {
+        return \App\Models\Setting::options()->where('key', $key)->delete();
+    }
+}

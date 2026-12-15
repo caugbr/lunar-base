@@ -52,6 +52,7 @@ class AuthController extends Controller
             logAdmin("Login realizado com sucesso", "auth");
 
             if ($request->filled('interim')) {
+                session(['2fa_grace_counted' => true]);
                 return view('auth.interim-success');
             }
 

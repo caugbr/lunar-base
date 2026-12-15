@@ -30,6 +30,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->appendToGroup('web', \App\Http\Middleware\CheckAddonDependencies::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\EnforceTwoFactorRequired::class);
 
         // EXCLUIR ROTAS API DO CSRF
         $middleware->validateCsrfTokens(except: [
