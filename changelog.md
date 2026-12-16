@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.32.3] 2026-12-16
+
+## Added
+- Box Referências no dashboard, se for excluído do menu
+
 ## [2.32.2] 2026-12-15
 
 ### Changed
