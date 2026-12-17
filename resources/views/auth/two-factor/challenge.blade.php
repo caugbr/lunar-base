@@ -4,11 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verificação de duas etapas - {{ setting('site_name', 'Lunar Base') }}</title>
-    @php
-    $skin = config('admin.skin');
-    $varsFile = $skin === 'default' ? 'css/admin/vars.css' : "css/admin/skins/vars-{$skin}.css";
-    @endphp
-    <link rel="stylesheet" href="{{ asset($varsFile) }}">
+    <x-css-vars />
     <link rel="stylesheet" href="{{ asset('css/auth.css') }}">
 
     <meta name="robots" content="noindex, nofollow">

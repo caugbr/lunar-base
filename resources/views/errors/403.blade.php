@@ -4,11 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Permissão negada - {{ setting('general.site_name') }}</title>
-    @php
-    $skin = config('admin.skin');
-    $varsFile = $skin === 'default' ? 'css/admin/vars.css' : "css/admin/skins/vars-{$skin}.css";
-    @endphp
-    <link rel="stylesheet" href="{{ asset($varsFile) }}">
+    <x-css-vars />
     <link rel="stylesheet" href="{{ asset('css/errors.css') }}">
 
     <meta name="robots" content="noindex, nofollow">

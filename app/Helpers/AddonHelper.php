@@ -180,3 +180,88 @@ if (! function_exists('allPluginsManifests')) {
         return $manifests;
     }
 }
+
+if (! function_exists('addonManifest')) {
+    /**
+     * Retorna o manifesto (plugin.json ou theme.json) de um addon específico.
+     *
+     * @param string $addon Nome da pasta do addon (ou caminho/URL dentro de plugins/ ou themes/)
+     * @param string|null $type 'plugin' | 'theme' | null (detecta automaticamente)
+     * @return array|null
+     */
+    function addonManifest(string $addon, ?string $type = null): ?array
+    {
+        static $cache = [];
+
+        $folderName = trim($addon);
+        if ($folderName === '') {
+            return null;
+        }
+
+        // Se receber um caminho ou URL (ex: __FILE__, __DIR__), extrai type e folder_name via addonInfo()
+        if (str_contains($folderName, '/') || str_contains($folderName, '\\')) {
+            $info = addonInfo($folderName);
+            $folderName = $info['folder_name'] ?? '';
+            $type = $type ?? ($info['type'] ?? null);
+
+            if ($folderName === '') {
+                return null;
+            }
+        }
+
+        // Evita path traversal caso venha de input dinâmico
+        $folderName = basename($folderName);
+
+        $normalizedType = $type !== null ? rtrim(strtolower(trim($type)), 's') : null;
+        $cacheKey = ($normalizedType ?? 'auto') . ':' . $folderName;
+
+        if (array_key_exists($cacheKey, $cache)) {
+            return $cache[$cacheKey];
+        }
+
+        $candidates = match ($normalizedType) {
+            'plugin' => [['type' => 'plugin', 'path' => base_path("plugins/{$folderName}/plugin.json")]],
+            'theme'  => [['type' => 'theme',  'path' => base_path("themes/{$folderName}/theme.json")]],
+            default  => [
+                ['type' => 'plugin', 'path' => base_path("plugins/{$folderName}/plugin.json")],
+                ['type' => 'theme',  'path' => base_path("themes/{$folderName}/theme.json")],
+            ],
+        };
+
+        foreach ($candidates as $candidate) {
+            if (!is_file($candidate['path'])) {
+                continue;
+            }
+
+            try {
+                $content = json_decode(file_get_contents($candidate['path']), true);
+                if (!is_array($content)) {
+                    continue;
+                }
+
+                $content['folder_name'] = $folderName;
+                $content['type'] = $candidate['type'];
+
+                return $cache[$cacheKey] = $content;
+            } catch (\Throwable $e) {
+                continue;
+            }
+        }
+
+        return $cache[$cacheKey] = null;
+    }
+}
+
+if (! function_exists('addonVersion')) {
+    /**
+     * Retorna a versão declarada no manifesto de um addon específico.
+     *
+     * @param string $addon Nome da pasta do addon (ou caminho/URL dentro de plugins/ ou themes/)
+     * @param string|null $type 'plugin' | 'theme' | null
+     * @return string|null
+     */
+    function addonVersion(string $addon, ?string $type = null): ?string
+    {
+        return addonManifest($addon, $type)['version'] ?? null;
+    }
+}

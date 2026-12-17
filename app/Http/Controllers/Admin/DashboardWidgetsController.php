@@ -18,14 +18,14 @@ class DashboardWidgetsController extends Controller
             'title'      => 'Bem-vindo',
             'icon'       => 'moon',
             'controller' => 'App\Http\Controllers\Admin\DashboardWidgetsController@welcome',
-            'span'       => 2,
+            'span'       => 4,
             'priority'   => 1,
         ]);
         Dashboard::add('system-stats', [
             'title'      => 'Estatísticas',
             'icon'       => 'chart-line',
             'controller' => 'App\Http\Controllers\Admin\DashboardWidgetsController@stats',
-            'span'       => 2,
+            'span'       => 4,
             'priority'   => 2,
         ]);
         // Referências no dashboard apenas se for excluído do menu
@@ -34,7 +34,7 @@ class DashboardWidgetsController extends Controller
                 'title'      => 'Referências Lunar Base',
                 'icon'       => 'book-open-text',
                 'controller' => 'App\Http\Controllers\Admin\DashboardWidgetsController@references',
-                'span'       => 2,
+                'span'       => 4,
                 'priority'   => 3
             ]);
         }

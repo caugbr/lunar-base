@@ -452,6 +452,14 @@ return [
                     'attributes' => ['min' => 2000, 'max' => 20000, 'step' => 1000]
                 ],
                 [
+                    'key' => 'admin_skin',
+                    'type' => 'select',
+                    'label' => 'Skin da administração',
+                    'description' => 'Mude as cores do layout na administração.',
+                    'default' => 'default',
+                    'options' => adminSkins(true)
+                ],
+                [
                     'type' => 'subtitle',
                     'icon' => 'lock-open',
                     'label' => 'Frontend'

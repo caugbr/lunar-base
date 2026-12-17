@@ -71,6 +71,22 @@ class CoreUpdateService
      */
     public function getChangelogForVersion(string $targetVersion, string $currentVersion): array
     {
+        // Se for a versão já instalada (ou inferior), lê direto do CHANGELOG.md local
+        if (version_compare($targetVersion, $currentVersion, '<=')) {
+            $localChangelog = base_path('CHANGELOG.md');
+            if (File::exists($localChangelog)) {
+                $entries = $this->extractFamilyEntriesFromChangelog(
+                    File::get($localChangelog),
+                    $targetVersion,
+                    $currentVersion
+                );
+
+                if (!empty($entries)) {
+                    return $entries;
+                }
+            }
+        }
+
         $cacheKey = "lunar_changelog_family_{$targetVersion}_{$currentVersion}";
 
         return Cache::remember($cacheKey, now()->addDay(), function () use ($targetVersion, $currentVersion) {
@@ -129,7 +145,7 @@ class CoreUpdateService
         $escapedFamily = preg_quote($familyPrefix, '/');
 
         // Captura todos os blocos: ## [2.23.X] Data ... até o próximo ## [
-        $pattern = '/##\s*\[(?<version>' . $escapedFamily . '\.[^\]]+)\][ \t]*(?<date>[^\r\n]*)\r?\n(?<body>.*?)(?=(?:\R##\s*\[|\z))/s';
+        $pattern = '/##\s*\[(?<version>' . $escapedFamily . '\.\d+)\][ \t]*(?<date>[^\r\n]*)\r?\n(?<body>.*?)(?=(?:\R##\s*\[|\z))/s';
 
         if (!preg_match_all($pattern, $markdown, $matches, PREG_SET_ORDER)) {
             return [];
@@ -180,7 +196,14 @@ class CoreUpdateService
 
     public function checkForUpdates(): array
     {
+        $currentVersion = appVersion();
+        $cachedRelease = Cache::get('lunar_github_latest_release');
+        $cachedLatest = $cachedRelease['latest_version'] ?? $currentVersion;
+
         Cache::forget('lunar_github_latest_release');
+        Cache::forget("lunar_changelog_family_{$cachedLatest}_{$currentVersion}");
+        Cache::forget("lunar_changelog_family_{$currentVersion}_{$currentVersion}");
+
         return $this->getUpdateInfo();
     }
 
@@ -345,7 +368,7 @@ class CoreUpdateService
             }
 
             // Sincroniza arquivos utilitários da raiz
-            $rootFiles = ['VERSION', '.env.example', 'usecomposer.sh'];
+            $rootFiles = ['VERSION', 'CHANGELOG.md', '.env.example', 'usecomposer.sh'];
             foreach ($rootFiles as $rFile) {
                 $sourceRFile = $sourcePath . '/' . $rFile;
                 if (File::exists($sourceRFile)) {

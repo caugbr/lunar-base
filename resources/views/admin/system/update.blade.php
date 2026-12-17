@@ -78,7 +78,7 @@
                 <div class="changelog-entry {{ $entry['is_new'] ? 'is-new' : 'is-installed' }}">
                     <div class="changelog-entry-header">
                         <div class="changelog-version-meta">
-                            <strong class="changelog-version-name">v{{ $entry['version'] }}</strong>
+                            <strong class="changelog-version-name">{{ $entry['version'] }}</strong>
                             @if(!empty($entry['date']))
                                 <span class="changelog-date">({{ $entry['date'] }})</span>
                             @endif

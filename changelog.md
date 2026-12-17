@@ -1,8 +1,25 @@
 # Changelog
 
+## [2.33.0] 2026-12-17
+
+### Added
+- Possibilidade de definir breakpoints para o dashboard em config/admin.php
+- Arquivo skinHelper.php com adminSkins() para listar os skins disponíveis
+- Componente <x-css-vars> para incluir o css de variáveis
+- Helpers addonManifest($folderName) e addonVersion($folderName) em AddonHelper
+
+### Changed
+- Todo o esquema de boxes no dashboard foi reescrito
+- Skins da admin removido de config/admin e adicionado em settings
+- Componente <x-css-vars> substituiu todas as ocorrências de vars.css nas views
+- Help text para o campo roles na edição de usuário
+
+### Fixed
+- CoreUpdateService atualizado para exibir o log priorizando o local quando a versão está instalada
+
 ## [2.32.3] 2026-12-16
 
-## Added
+### Added
 - Box Referências no dashboard, se for excluído do menu
 
 ## [2.32.2] 2026-12-15

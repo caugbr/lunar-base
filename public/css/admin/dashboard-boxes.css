@@ -1,0 +1,244 @@
+/* ==========================================================================
+   Estilos padrão compartilhados pelos boxes do Dashboard
+   ========================================================================== */
+
+.dash-box {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+/* Painel recolhido (usado para blocos de info / resumo) */
+.dash-panel {
+    padding: 1rem;
+    background: var(--color-bg-dark, #f3f4f6);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
+    border-radius: 8px;
+}
+
+.dash-panel--row {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+/* Itens de informação (ícone + label + valor) */
+.dash-info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.dash-info-item .lucid-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-primary, #667eea);
+    flex-shrink: 0;
+}
+
+.dash-info-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.dash-info-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted, #6b7280);
+    font-weight: 600;
+}
+
+.dash-info-value {
+    font-size: 0.9rem;
+    color: var(--color-text, #333333);
+    font-weight: 500;
+}
+
+/* Grade de botões de ação rápida */
+.dash-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+
+.dash-action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-bg-card, #ffffff);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
+    border-radius: 8px;
+    color: var(--color-text, #333333);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    min-width: 0;
+}
+
+.dash-action-btn:hover {
+    background: var(--color-bg-card-hover, var(--color-bg-dark));
+    border-color: var(--color-primary, #667eea);
+    transform: translateY(-2px);
+}
+
+.dash-action-btn .lucid-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--color-primary, #667eea);
+    flex-shrink: 0;
+}
+
+/* Cards numéricos / KPI */
+.dash-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+
+.dash-stat-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    background: var(--color-bg-dark, #f3f4f6);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
+    border-radius: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    min-width: 0;
+}
+
+.dash-stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.dash-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-stat-icon .lucid-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--color-primary, #667eea);
+}
+
+.dash-stat-content {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.dash-stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--color-text, #333333);
+    line-height: 1;
+}
+
+.dash-stat-value--text {
+    font-size: 1rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.dash-stat-label {
+    font-size: 0.75rem;
+    color: var(--color-text-muted, #6b7280);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* Seções com título e listas internas */
+.dash-section {
+    background: var(--color-bg-dark, #f3f4f6);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
+    border-radius: 8px;
+    padding: 1.15rem;
+}
+
+.dash-section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-text, #333333);
+    margin: 0 0 0.9rem 0;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
+}
+
+.dash-section-title .lucid-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--color-primary, #667eea);
+    flex-shrink: 0;
+}
+
+.dash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.dash-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.7rem 0.85rem;
+    background: var(--color-bg-card, #ffffff);
+    border: 1px solid var(--color-border, rgba(200, 182, 255, 0.12));
+    border-radius: 6px;
+    transition: background 0.2s ease;
+}
+
+.dash-list-item:hover {
+    background: var(--color-bg-card-hover, #f9fafb);
+}
+
+.dash-list-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text, #333333);
+}
+
+.dash-list-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.dash-list-number {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--color-primary, #667eea);
+    line-height: 1;
+}
+
+.dash-list-unit {
+    font-size: 0.7rem;
+    color: var(--color-text-muted, #6b7280);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}

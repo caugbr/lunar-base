@@ -8,11 +8,7 @@
 
     <x-hook name="admin.head" :params="$path" desc="Dentro do HEAD da admin" />
 
-    @php
-    $skin = config('admin.skin');
-    $varsFile = $skin === 'default' ? 'css/admin/vars.css' : "css/admin/skins/vars-{$skin}.css";
-    @endphp
-    <link rel="stylesheet" href="{{ asset($varsFile) }}">
+    <x-css-vars />
     <link rel="stylesheet" href="{{ asset('css/admin/admin.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dialog.css') }}">
 

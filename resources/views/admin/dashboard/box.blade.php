@@ -1,5 +1,5 @@
 {{-- admin/dashboard/box.blade.php --}}
-<div class="dashboard-box" style="grid-column: span {{ $span ?? 1 }}">
+<div class="dashboard-box" style="--box-span: {{ $span }};">
 
     {{-- Header do box --}}
     @if($title || $icon)

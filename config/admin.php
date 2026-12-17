@@ -350,9 +350,11 @@ return [
         "title" => "Dashboard",
         "subtitle" => "Visão geral do sistema",
         "cardTitle" => "Visão geral",
-        "columns" => 4
-    ],
-
-    // admin skin
-    "skin" => "oil"
+        "columns" => 12,
+        "breakpoints" => [
+            // largura_disponivel_px => ['columns' => total_colunas, 'min_span' => largura_minima_do_box]
+            1050 => ['columns' => 12, 'min_span' => 6], // abaixo de 1050px: no mínimo 6 cols (2 boxes por linha / 50%)
+            640  => ['columns' => 1,  'min_span' => 1], // abaixo de 640px: 1 coluna (1 box por linha / 100%)
+        ],
+    ]
 ];

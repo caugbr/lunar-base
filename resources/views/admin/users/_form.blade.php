@@ -63,6 +63,7 @@
             :value="$roleValue"
             :multiple="$allowMultipleRoles"
             :placeholder="false"
+            :help="$allowMultipleRoles ? 'Use Ctrl (ou Cmd) + clique para selecionar mais de um item' : ''"
             required
         />
     </div>
