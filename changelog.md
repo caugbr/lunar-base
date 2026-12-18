@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.34.0] 2026-12-17
+
+### Added
+- Pré visualização para posts e páginas
+- Criado App\Support\PreviewHelper com suporte a pré-visualização
+- Criada a trait HasPreviewUrl - preview_url, temporaryPreviewUrl() e isPubliclyLive()
+- Configurações para ligar/desligar a pré-visualização pública e definir o tempo de expiração dos links
+- Plugin Sticky CTA para o editor de blocos
+
 ## [2.33.0] 2026-12-17
 
 ### Added

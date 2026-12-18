@@ -9,7 +9,6 @@ use App\Models\Taxonomy;
 use App\Models\Media;
 use App\Models\PostMeta;
 use App\Helpers\ContentHelper;
-// use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Validation\Rule;

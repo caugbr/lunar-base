@@ -9,9 +9,17 @@
         <h2><x-lucide-files class="lucid-icon" /> Editar: {{ $post->title }}</h2>
         <div class="top-buttons">
             <x-hook name="admin.edit_post_header_buttons" :params="['post' => $post]" desc="Botões no header da edição de post" />
-            <a href="{{ $post->url }}" class="admin-btn admin-btn-secondary" target="_blank">
-                <x-lucide-external-link class="lucid-icon" /> <span>Visitar</span>
-            </a>
+
+            @if($post->isPubliclyLive())
+                <a href="{{ $post->url }}" class="admin-btn admin-btn-secondary" target="_blank">
+                    <x-lucide-external-link class="lucid-icon" /> <span>Visitar</span>
+                </a>
+            @else
+                <a href="{{ $post->preview_url }}" class="admin-btn admin-btn-secondary" target="_blank">
+                    <x-lucide-eye class="lucid-icon" /> <span>Pré-visualizar</span>
+                </a>
+            @endif
+
             <a href="{{ route('admin.posts.index') }}" class="admin-btn admin-btn-secondary">
                 <x-lucide-arrow-left class="lucid-icon" /> <span>Voltar</span>
             </a>

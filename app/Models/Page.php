@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Traits\HasMeta;
+use App\Traits\HasPreviewUrl;
 
 class Page extends Model
 {
-    use HasFactory, SoftDeletes, HasMeta;
+    use HasFactory, SoftDeletes, HasMeta, HasPreviewUrl;
 
     protected $table = 'pages';
 

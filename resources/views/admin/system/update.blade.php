@@ -10,9 +10,11 @@
         <h2 style="display: flex; align-items: center; gap: 8px; margin: 0;">
             <x-lucide-refresh-cw class="lucid-icon" /> Atualizações do Core
         </h2>
-        <a href="{{ route('admin.system.update.check') }}" class="admin-btn admin-btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
-            <x-lucide-rotate-cw class="lucid-icon" style="width: 16px; height: 16px;" /> Verificar Novamente
-        </a>
+        <div class="top-buttons">
+            <a href="{{ route('admin.system.update.check') }}" class="admin-btn admin-btn-secondary" style="display: inline-flex; align-items: center; gap: 6px;">
+                <x-lucide-rotate-cw class="lucid-icon" /> <span>Verificar Novamente</span>
+            </a>
+        </div>
     </div>
 
     <div class="admin-card-body" style="padding: 1.5rem;">

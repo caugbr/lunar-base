@@ -460,6 +460,35 @@ return [
                     'options' => adminSkins(true)
                 ],
                 [
+                    'key' => 'public_preview',
+                    'type' => 'switch',
+                    'label' => 'Pré visualizar de forma pública',
+                    'description' => 'Marque para criar links públicos de pré visualização para posts e páginas (assim rascunhos podem ser compartilhados com não logados).',
+                    'default' => false,
+                    'active' => 'Links públicos',
+                    'inactive' => 'Apenas usuários logados',
+                ],
+                [
+                    'key' => 'public_preview_minutes',
+                    'type' => 'select',
+                    'label' => 'Duração dos links públicos',
+                    'description' => 'Defina quanto tempo um link de pré visualização deve permanecer válido.',
+                    'default' => '1440',
+                    'options' => [
+                        30    => '30 minutos',
+                        60    => '1 hora',
+                        360   => '6 horas',
+                        1440  => '24 horas (1 dia)',
+                        4320  => '3 dias',
+                        10080 => '7 dias',
+                    ],
+                    'depends_on' => [
+                        'field' => 'public_preview',
+                        'operator' => '===',
+                        'value' => true,
+                    ],
+                ],
+                [
                     'type' => 'subtitle',
                     'icon' => 'lock-open',
                     'label' => 'Frontend'

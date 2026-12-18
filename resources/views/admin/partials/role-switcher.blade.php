@@ -24,7 +24,7 @@
                 aria-label="Alternar papel ativo"
                 title="Alternar papel ativo"
                 onchange="this.form.submit()"
-                style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--color-border, #cbd5e1); background: var(--color-bg-card, #ffffff); color: var(--color-text, #1e293b); font-size: 0.85rem; font-weight: 500; cursor: pointer;">
+                style="padding: 4px 8px; border-radius: 6px; border: 1px solid var(--color-border, #cbd5e1); background: var(--color-bg-card, #ffffff); color: var(--color-text, #1e293b); font-size: 0.85rem; font-weight: 500; cursor: pointer; padding: 0.3rem !important;">
             @foreach($userRoles as $slug)
                 <option value="{{ $slug }}" {{ $activeRole === $slug ? 'selected' : '' }}>
                     {{ $definedRoles[$slug]['name'] ?? ucfirst($slug) }}

@@ -8,6 +8,7 @@ use App\Support\DynamicRoutes;
 use App\Http\Controllers\Public\PublicPageController;
 use App\Http\Controllers\Public\PublicPostController;
 use App\Models\Page;
+use App\Support\PreviewHelper;
 
 class RouteOrchestratorController extends Controller
 {
@@ -23,13 +24,15 @@ class RouteOrchestratorController extends Controller
             return app(PublicPostController::class)->index($request);
         }
 
+        $canPreview = PreviewHelper::canPreview($request);
+
         $page = Page::where('slug', $base)
             ->whereNull('namespace')
-            ->where('status', 'published')
+            ->when(!$canPreview, fn($q) => $q->published())
             ->first();
 
         if ($page) {
-            return app(PublicPageController::class)->show($base); // ou show($page->slug)
+            return app(PublicPageController::class)->show($base, $page);
         }
 
         if ($view = DynamicRoutes::resolve($base)) {
@@ -50,26 +53,24 @@ class RouteOrchestratorController extends Controller
         $pagesBase = setting('navigation.pages_base', 'page');
         $postsBase = setting('navigation.posts_base', 'post');
 
-        // === CASO 1: É uma Página com base fixa (/pagina/sobre-nos) ===
         if ($base === $pagesBase) {
             return app(PublicPageController::class)->show($slug);
         }
 
-        // === CASO 2: Está na base do Blog (/blog/slug) ===
         if ($base === $postsBase) {
             return app(PublicPostController::class)->show($slug);
         }
 
-        // === CASO 3: Página com namespace sem base (/institucional/missao) ===
-        // $base pode ser um namespace, $slug é a página dentro dele
         if ($pagesBase === null) {
+            $canPreview = PreviewHelper::canPreview();
+
             $page = Page::where('slug', $slug)
                 ->where('namespace', $base)
-                ->where('status', 'published')
+                ->when(!$canPreview, fn($q) => $q->published())
                 ->first();
 
             if ($page) {
-                return app(PublicPageController::class)->showNamespaced($base, $slug);
+                return app(PublicPageController::class)->showNamespaced($base, $slug, $page);
             }
         }
 

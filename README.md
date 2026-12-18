@@ -99,5 +99,5 @@ php  artisan  migrate:fake           # Marca migrations como executadas sem rod�
 ---
 ## Licença
 
-Desenvolvido por Cau Guanabara (https://cauguanabar.com.br).
+Desenvolvido por Cau Guanabara (https://cauguanabar.com.br).\
 Distribuído sob a licença MIT (https://mit-license.org/).
