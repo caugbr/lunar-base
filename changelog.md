@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.34.1] 2026-12-18
+
+### Fixed
+- Ajustes no editor, boco CTA Button
+- Ajustes no CSS do editor
+
 ## [2.34.0] 2026-12-17
 
 ### Added

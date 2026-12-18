@@ -25,7 +25,7 @@ O Lunar Base gerencia complementos de forma desacoplada atravës do repositório
 
 ### Gestão de Conteúdo e Colaboração
 
-* Paginas, Posts e CPTs: Gestão de conteúdo estruturado, rascunhos, agendamento de publicações e taxonomias hierárquicas ou símples.
+* Paginas, Posts e CPTs: Gestão de conteúdo estruturado, rascunhos, agendamento de publicações e taxonomias hierárquicas ou simples.
 * Editor em Blocos (Tiptap / Vue 3): Edição moderna baseada em Árvore JSON + HTML com barra de ferramentas e paleta de cores configuráveis.
 * Bloqueio de Concorrência (Content Lock): Proteção em tempo real via Heartbeat API que impede conflito entre múltiplos usuários editando o mesmo material (com suporte a Take Over).
 * Motor de Imagens Avançado: Upload com compressão automática (WebP/JPEG), recorte inteligente centrado em Ponto Focal (Focal Point) e geração dinâmica de variantes.

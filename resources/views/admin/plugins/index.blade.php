@@ -77,10 +77,12 @@
             <tbody>
                 @forelse($plugins as $plugin)
                 @php
-                    $kebabName = Str::slug($plugin->name);
+                    // Insere espaço antes de maiúsculas seguidas de minúsculas
+                    $spacedName = preg_replace('/(?<!^)(?=[A-Z][a-z])/', ' ', $plugin->name);
+                    $slugName = Str::slug($spacedName);
                     $helpView = null;
-                    if (view()->exists("{$kebabName}-help::help")) {
-                        $helpView = "{$kebabName}-help::help";
+                    if (view()->exists("{$slugName}-help::help")) {
+                        $helpView = "{$slugName}-help::help";
                     }
                     $pluginTags = (array) ($plugin->tags ?? []);
                 @endphp
