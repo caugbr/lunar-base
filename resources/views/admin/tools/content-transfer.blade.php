@@ -1,10 +1,10 @@
 @extends('admin.layout')
 
 @section('header_title', 'Transferência de Conteúdo')
-@section('header_subtitle', 'Mova posts, páginas e taxonomias entre sites via JSON')
+@section('header_subtitle', 'Mova posts, páginas, mídias e taxonomias entre sites')
 
 @section('content')
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+<div class="wrapper-grid">
 
     {{-- BLOCO DE EXPORTAÇÃO --}}
     <div class="admin-card">
@@ -12,27 +12,29 @@
             <h2><x-lucide-file-up class="lucid-icon" /> Exportar Dados</h2>
         </div>
 
-        <form method="POST" action="{{ route('admin.tools.content-transfer.export') }}">
+        <form method="POST" id="export-form" action="{{ route('admin.tools.content-transfer.export') }}">
             @csrf
-            <p class="admin-text-muted" style="margin-bottom: 1.5rem;">Selecione os conteúdos que deseja baixar em um arquivo <code>.json</code>:</p>
+            <p class="admin-text-muted">
+                Selecione os conteúdos que deseja baixar em um pacote <code>.zip</code> (inclui as imagens referenciadas):
+            </p>
 
-            <div style="display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 2rem;">
-                <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
-                    <input type="checkbox" name="export_types[]" value="taxonomies" checked>
+            <div class="checks">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="export_types[]" id="tax-checkbox" value="taxonomies" checked>
                     <span><strong>Taxonomias e Termos</strong> (Categorias, Tags, etc.)</span>
                 </label>
 
                 @foreach($types as $key => $label)
-                    <label class="checkbox-label" style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <label class="checkbox-label">
                         <input type="checkbox" name="export_types[]" value="{{ $key }}" checked>
                         <span>{{ $label }}</span>
                     </label>
                 @endforeach
             </div>
 
-            <div class="buttons" style="justify-content: flex-start;">
+            <div class="buttons">
                 <button type="submit" class="admin-btn admin-btn-primary">
-                    <x-lucide-download class="lucid-icon" /> Gerar Arquivo de Exportação
+                    <x-lucide-download class="lucid-icon" /> Gerar Pacote de Exportação
                 </button>
             </div>
         </form>
@@ -46,10 +48,11 @@
 
         <form method="POST" action="{{ route('admin.tools.content-transfer.import') }}" enctype="multipart/form-data" data-confirm="ATENÇÃO: A importação pode alterar dados existentes. Deseja continuar?">
             @csrf
-            <p class="admin-text-muted" style="margin-bottom: 1.5rem;">Selecione um arquivo <code>.json</code> de exportação do Lunar Base para processar:</p>
+            <p class="admin-text-muted">Selecione um arquivo <code>.zip</code> (ou <code>.json</code> legado) de exportação do Lunar Base para processar:</p>
 
             <div class="form-group">
-                <x-upload-area name="import_file" id="import_file" accept=".json" required="true" label="Arquivo JSON" />
+                {{-- <x-upload-area name="import_file" id="import_file" accept=".zip,.json" required="true" label="Arquivo de Exportação (.zip ou .json)" /> --}}
+                <x-form.upload name="import_file" id="import_file" accept=".zip,.json" required="true" label="Arquivo de Exportação (.zip ou .json)" />
             </div>
 
             <div class="form-group">
@@ -80,3 +83,44 @@
 
 </div>
 @endsection
+
+@push('styles')
+<style>
+    .wrapper-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 2rem;
+    }
+    .checks {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+        margin-bottom: 2rem;
+    }
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+    }
+    p.admin-text-muted {
+        margin-bottom: 1.5rem;
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const taxCheck = document.getElementById('tax-checkbox');
+        const form = document.getElementById('export-form');
+        taxCheck.addEventListener('input', () => {
+            if (!taxCheck.checked) {
+                form.dataset.confirm = 'Para as taxonomias usadas nas publicações exportadas não se perderem, marque também "Taxonomias e Termos".';
+            } else {
+                form.removeAttribute('data-confirm');
+            }
+        });
+    });
+</script>
+@endpush

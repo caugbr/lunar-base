@@ -103,7 +103,7 @@ class UserController extends Controller
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        $allowMultiple = (bool) setting('auth.allow_multiple_roles', false);
+        $allowMultiple = (bool) setting('general.multiple_roles', false);
         $validRoleKeys = array_keys(config('rolesPermissions.roles', []));
 
         $roleRules = $allowMultiple

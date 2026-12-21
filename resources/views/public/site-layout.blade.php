@@ -28,7 +28,7 @@
     @stack('styles')
 </head>
 
-<body {!! $theme !!}>
+<body class="{{ bodyClass() }}" {!! $theme !!}>
     @include('public.partials.header')
 
     <x-hook name="main.before_content" :params="$path" desc="Antes do conteúdo principal do site" />

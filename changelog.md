@@ -1,9 +1,24 @@
 # Changelog
 
+## [2.35.0] 2026-12-19
+
+### Added
+- Helper BodyClass - adminBodyClass() e bodyClass()
+- Componente <x-form.select-tags> para substituir o select multiple
+- Setting para liberar a rolagem do header no celular
+
+### Changed
+- A ferramenta de exportação / importação foi toda refeita e agora trabalha com o formato ZIP e inclui imagens
+- Agora na edição de usuário, se configurado para múltiplos roles, carregamos um select-tags para setar os roles
+
+### Fixed
+- O role switcher no header agora só aparece se o sistema estiver configurado para múltiplos roles
+- Ajustes no CSS do footer na admin (mobile)
+
 ## [2.34.1] 2026-12-18
 
 ### Fixed
-- Ajustes no editor, boco CTA Button
+- Ajustes no editor, bloco CTA Button
 - Ajustes no CSS do editor
 
 ## [2.34.0] 2026-12-17

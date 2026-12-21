@@ -489,6 +489,15 @@ return [
                     ],
                 ],
                 [
+                    'key' => 'scrolling_header',
+                    'type' => 'switch',
+                    'label' => 'Header fixo no celular?',
+                    'description' => 'Marque para liberar a rolagem do header no celular (ganhe espaço na tela).',
+                    'default' => false,
+                    'active' => 'Rola junto com a página',
+                    'inactive' => 'Permanece fixo',
+                ],
+                [
                     'type' => 'subtitle',
                     'icon' => 'lock-open',
                     'label' => 'Frontend'

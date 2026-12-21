@@ -49,3 +49,13 @@
 .admin-header .logout-btn:hover {
     background: var(--sidebar-hover-bg-strong);
 }
+
+@media (max-width: 768px) {
+    .scrolling-header .admin-menu-toggle {
+        position: absolute !important;
+    }
+
+    .scrolling-header .admin-header {
+        position: static !important;
+    }
+}

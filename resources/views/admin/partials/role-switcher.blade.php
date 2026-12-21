@@ -1,9 +1,10 @@
 @php
     $user = auth()->user();
     $userRoles = $user ? $user->getRoleSlugs() : [];
+    $isMultiple = setting('general.multiple_roles', false);
 @endphp
 
-@if($user && count($userRoles) > 1)
+@if($isMultiple && $user && count($userRoles) > 1)
     @php
         $definedRoles = config('rolesPermissions.roles', []);
         $activeRole = $user->activeRole();

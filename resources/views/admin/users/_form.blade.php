@@ -55,17 +55,29 @@
             }
         @endphp
 
+        @if($allowMultipleRoles)
+        <x-form.select-tags
+            name="roles"
+            id="roles"
+            label="Perfis"
+            :options="$roleOptions"
+            :value="$roleValue"
+            help="Selecione os perfis deste usuário"
+            :allow-empty="false"
+            required
+        />
+        @else
         <x-form.select
             name="roles"
             id="roles"
-            :label="$allowMultipleRoles ? 'Perfis' : 'Perfil'"
+            label="Perfil"
             :options="$roleOptions"
             :value="$roleValue"
-            :multiple="$allowMultipleRoles"
             :placeholder="false"
-            :help="$allowMultipleRoles ? 'Use Ctrl (ou Cmd) + clique para selecionar mais de um item' : ''"
+            help="Selecione o perfil deste usuário"
             required
         />
+        @endif
     </div>
 
     <div class="buttons">

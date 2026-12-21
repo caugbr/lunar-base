@@ -30,3 +30,18 @@
     display: flex;
     align-items: center;
 }
+
+@media (max-width: 768px) {
+    .admin-footer {
+        flex-direction: column;
+        row-gap: 0.5rem;
+    }
+    .system-assign {
+        justify-content: flex-end;
+        flex-wrap: wrap ;
+    }
+    .system-assign span,
+    .system-assign a {
+        white-space: nowrap;
+    }
+}

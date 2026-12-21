@@ -80,7 +80,8 @@
         {{-- ================= CONTROLES DO MODO INPUT ================= --}}
         @else
             <div class="thumbnail-input-area" @change="handleFileChange($event)">
-                <x-upload-area name="{{ $name }}" id="{{ $inputId }}" />
+                {{-- <x-upload-area name="{{ $name }}" id="{{ $inputId }}" /> --}}
+                <x-form.upload name="{{ $name }}" id="{{ $inputId }}" />
             </div>
 
             <input type="hidden" name="remove_{{ $name }}" :value="isRemoved ? 1 : 0">

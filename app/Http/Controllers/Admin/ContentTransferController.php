@@ -7,7 +7,6 @@ use App\Services\ContentExportService;
 use App\Services\ContentImportService;
 use App\Support\PublicationTypes;
 use Illuminate\Http\Request;
-// use Illuminate\Support\Facades\File;
 
 class ContentTransferController extends Controller
 {
@@ -21,7 +20,7 @@ class ContentTransferController extends Controller
     }
 
     /**
-     * Gera e baixa o arquivo JSON de exportação
+     * Gera e baixa o arquivo ZIP de exportação
      */
     public function export(Request $request, ContentExportService $exporter)
     {
@@ -30,7 +29,7 @@ class ContentTransferController extends Controller
         try {
             $filePath = $exporter->generateExport($selected);
 
-            logAdmin("Exportação de conteúdo realizada: " . implode(', ', $selected), "system");
+            logAdmin('Exportação de conteúdo realizada: ' . implode(', ', $selected), 'system');
 
             return response()->download($filePath)->deleteFileAfterSend(true);
         } catch (\Exception $e) {
@@ -39,13 +38,13 @@ class ContentTransferController extends Controller
     }
 
     /**
-     * Processa o upload e importação do arquivo JSON
+     * Processa o upload e importação do arquivo ZIP ou JSON
      */
     public function import(Request $request, ContentImportService $importer)
     {
         $request->validate([
-            'import_file' => 'required|file|mimes:json,txt',
-            'strategy'    => 'required|in:skip,overwrite,draft'
+            'import_file' => 'required|file|mimes:zip,json,txt',
+            'strategy'    => 'required|in:skip,overwrite,draft',
         ]);
 
         try {
@@ -54,16 +53,14 @@ class ContentTransferController extends Controller
 
             $stats = $importer->import($file->getRealPath(), $strategy);
 
-            logAdmin("Importação de conteúdo realizada via JSON", "system");
+            logAdmin('Importação de conteúdo realizada', 'system');
 
-            // Monta mensagem de sucesso detalhada
-            $msg = "Importação concluída! Taxonomias: {$stats['taxonomies']}, Termos: {$stats['terms']}. ";
+            $msg = "Importação concluída! Taxonomias: {$stats['taxonomies']}, Termos: {$stats['terms']}, Mídias: {$stats['media_created']} criadas ({$stats['media_reused']} reaproveitadas). ";
             foreach ($stats['items'] as $type => $data) {
-                $msg .= ucfirst($type) . ": ({$data['created']} criados, {$data['updated']} atualizados). ";
+                $msg .= ucfirst($type) . ": ({$data['created']} criados, {$data['updated']} atualizados, {$data['skipped']} ignorados). ";
             }
 
             return back()->with('success', $msg);
-
         } catch (\Exception $e) {
             return back()->with('error', 'Erro ao importar conteúdo: ' . $e->getMessage());
         }

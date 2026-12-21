@@ -35,7 +35,7 @@
 
     {!! rolesBadgeStyles() !!}
 </head>
-<body data-theme="{{ setting('general.admin_theme', 'light') }}">
+<body class="{{ adminBodyClass() }}" data-theme="{{ setting('general.admin_theme', 'light') }}">
     <div class="admin-wrapper">
         <!-- Sidebar -->
         <button class="admin-menu-toggle" id="menuToggle">
