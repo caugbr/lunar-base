@@ -1,0 +1,130 @@
+/* ==========================================================================
+   LUNAR BASE - REUSABLE CONTEXT MENU / POPOVER
+   ========================================================================== */
+
+.lunar-ctx-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99990;
+  min-width: 170px;
+  max-width: 320px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px;
+  box-sizing: border-box;
+
+  --ctx-bg: #ffffff;
+  --ctx-surface: #f1f5f9;
+  --ctx-border: #e2e8f0;
+  --ctx-text: #0f172a;
+  --ctx-muted: #64748b;
+  --ctx-danger: #ef4444;
+  --ctx-danger-bg: rgba(239, 68, 68, 0.1);
+
+  background: var(--ctx-bg);
+  color: var(--ctx-text);
+  border: 1px solid var(--ctx-border);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  font-family: inherit;
+  font-size: 13px;
+
+  opacity: 0;
+  transform: scale(0.94);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] .lunar-ctx-menu,
+[data-theme="blue"] .lunar-ctx-menu,
+.theme-dark .lunar-ctx-menu,
+.theme-blue .lunar-ctx-menu {
+  --ctx-bg: #1a2035;
+  --ctx-surface: #252d48;
+  --ctx-border: rgba(255, 255, 255, 0.14);
+  --ctx-text: #f1f5f9;
+  --ctx-muted: #94a3b8;
+}
+
+.lunar-ctx-menu.is-open {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.lunar-ctx-html {
+  padding: 2px;
+}
+
+.lunar-ctx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lunar-ctx-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.lunar-ctx-item:hover:not(:disabled),
+.lunar-ctx-item.is-focused:not(:disabled) {
+  background: var(--ctx-surface);
+}
+
+.lunar-ctx-item.is-danger {
+  color: var(--ctx-danger);
+}
+
+.lunar-ctx-item.is-danger:hover:not(:disabled),
+.lunar-ctx-item.is-danger.is-focused:not(:disabled) {
+  background: var(--ctx-danger-bg);
+}
+
+.lunar-ctx-item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.lunar-ctx-item-icon {
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.lunar-ctx-item-icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.lunar-ctx-item-label {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lunar-ctx-separator {
+  height: 1px;
+  background: var(--ctx-border);
+  margin: 4px 2px;
+}

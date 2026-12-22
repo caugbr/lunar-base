@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.36.0] 2026-12-22
+
+### Added
+- Plugin Chat Rooms
+- Menu de contexto para uso geral, com o componente <x-context-menu>
+- Arquivos context-menu.js e context-menu.css
+
+### Changed
+- Tutoriais atualizados com nova página sobre utilidades em JS
+
 ## [2.35.0] 2026-12-19
 
 ### Added
