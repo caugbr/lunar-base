@@ -703,6 +703,27 @@ return [
                     ],
                 ],
                 [
+                    'key' => 'remember_device_hours',
+                    'type' => 'select',
+                    'label' => 'Preservar autenticação em duas etapas',
+                    'description' => 'A autenticação em duas etapas deve durar por quanto tempo antes de ser exigida novamente?.',
+                    'default' => '0',
+                    'options' => [
+                        '0' => 'Pedir sempre',
+                        '1' => '1 hora',
+                        '4' => '4 horas',
+                        '12' => '12 horas',
+                        '24' => '1 dia',
+                        '120' => '5 dias',
+                        '240' => '10 dias'
+                    ],
+                    'depends_on' => [
+                        'field' => '2fa_enabled',
+                        'operator' => '===',
+                        'value' => true
+                    ],
+                ],
+                [
                     'key' => 'time_window',
                     'type' => 'number',
                     'label' => 'Duração do código (segundos)',

@@ -1,3 +1,7 @@
+@aware([
+    'showErrors' => true
+])
+
 @props([
     'name',
     'label' => null,
@@ -9,6 +13,7 @@
     'disabled' => false,
     'required' => false,
     'help' => null,
+    'showError' => true
 ])
 
 @php
@@ -17,6 +22,7 @@
     $dotName = rtrim($dotName, '.');
     $id = $attributes->get('id', str_replace(['[', ']', '.'], ['_', '', '_'], $name));
     $hasError = $errors->has($dotName) || $errors->has($dotName . '.*');
+    $shouldShowError = $showError ?? $showErrors;
 
     if ($isGroup) {
         $normalizedOptions = [];
@@ -108,9 +114,11 @@
         <small class="form-help">{{ $help }}</small>
     @endif
 
+    @if($shouldShowError)
     @error($dotName)
         <small class="form-error">{{ $message }}</small>
     @enderror
+    @endif
 </div>
 
 @once

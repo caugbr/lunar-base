@@ -1,3 +1,7 @@
+@aware([
+    'showErrors' => true
+])
+
 @props([
     'name',
     'label' => null,
@@ -9,6 +13,7 @@
     'disabled' => false,
     'required' => false,
     'help' => null,
+    'showError' => true
 ])
 
 @php
@@ -16,6 +21,7 @@
     $dotName = rtrim($dotName, '.');
     $id = $attributes->get('id', str_replace(['[', ']', '.'], ['_', '', '_'], $name));
     $hasError = $errors->has($dotName) || $errors->has($dotName . '.*');
+    $shouldShowError = $showError ?? $showErrors;
 
     $inputName = str_ends_with($name, '[]') ? $name : $name . '[]';
     $isDisabled = $disabled || $attributes->has('disabled');
@@ -150,6 +156,7 @@
         <small class="form-help">{{ $help }}</small>
     @endif
 
+    @if($shouldShowError)
     @error($dotName)
         <small class="form-error">{{ $message }}</small>
     @else
@@ -157,6 +164,7 @@
             <small class="form-error">{{ $message }}</small>
         @enderror
     @enderror
+    @endif
 </div>
 
 @once

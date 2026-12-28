@@ -45,8 +45,15 @@ class TwoFactorChallengeController extends Controller
             return redirect()->route('login');
         }
 
+        // $request->validate([
+        //     'code' => 'required|string|size:6',
+        // ]);
         $request->validate([
-            'code' => 'required|string|size:6',
+            'code' => ['required', 'string', 'size:6'],
+        ], [
+            'code.required' => 'O código de verificação é obrigatório.',
+            'code.size'     => 'O código deve ter exatamente 6 dígitos.',
+            'code.string'   => 'O código informado é inválido.',
         ]);
 
         $userId = session('mfa.user_id');
@@ -97,14 +104,42 @@ class TwoFactorChallengeController extends Controller
             ]);
         }
 
+        // // Sucesso
+        // TwoFactorRateLimiter::clear($userId);
+        // session()->forget(['mfa.user_id', 'mfa.started_at']);
+
+        // \Illuminate\Support\Facades\Auth::login($user);
+        // $request->session()->regenerate();
+
+        // return $user->role === 'subscriber' ? redirect()->intended('/') : redirect()->intended('/admin/dashboard');
         // Sucesso
         TwoFactorRateLimiter::clear($userId);
-        session()->forget(['mfa.user_id', 'mfa.started_at']);
+
+        $isInterim = session('mfa.is_interim', false);
+        session()->forget(['mfa.user_id', 'mfa.started_at', 'mfa.is_interim']);
 
         \Illuminate\Support\Facades\Auth::login($user);
         $request->session()->regenerate();
 
-        return $user->role === 'subscriber' ? redirect()->intended('/') : redirect()->intended('/admin/dashboard');
+        // 1. Gera o cookie de dispositivo confiável (se configurado)
+        $cookie = null;
+        $hours = (int) setting('auth.remember_device_hours', 0);
+        if ($hours > 0) {
+            $cookie = \App\Support\TrustedDeviceService::createDeviceCookie($user, $hours);
+        }
+
+        // 2. Se for login interino, retorna a view de sucesso sem recarregar a tela principal
+        if ($isInterim) {
+            session(['2fa_grace_counted' => true]);
+            $response = response()->view('auth.interim-success');
+            return $cookie ? $response->withCookie($cookie) : $response;
+        }
+
+        // 3. Login comum
+        $redirectUrl = $user->role === 'subscriber' ? '/' : '/admin/dashboard';
+        $response = redirect()->intended($redirectUrl);
+
+        return $cookie ? $response->withCookie($cookie) : $response;
     }
 
     public function sendEmailCode(Request $request)

@@ -1,3 +1,7 @@
+@aware([
+    'showErrors' => true
+])
+
 @props([
     'name',
     'label' => null,
@@ -5,6 +9,7 @@
     'value' => null,
     'required' => false,
     'help' => null,
+    'showError' => true
 ])
 
 @php
@@ -12,6 +17,7 @@
     $dotName = rtrim($dotName, '.');
     $id = $attributes->get('id', str_replace(['[', ']', '.'], ['_', '', '_'], $name));
     $hasError = $errors->has($dotName);
+    $shouldShowError = $showError ?? $showErrors;
 
     // Formata automaticamente objetos Carbon ou DateTime
     $resolvedValue = $value;
@@ -51,7 +57,9 @@
         <small class="form-help">{{ $help }}</small>
     @endif
 
+    @if($shouldShowError)
     @error($dotName)
         <small class="form-error">{{ $message }}</small>
     @enderror
+    @endif
 </div>

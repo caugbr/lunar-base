@@ -6,6 +6,7 @@
     'warnChanges' => false,
     'preventDouble' => true,
     'restoreEvent' => null,
+    'showErrors' => true
 ])
 
 @php

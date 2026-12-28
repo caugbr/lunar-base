@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.37.0] 2026-12-28
+
+### Added
+- 2FA persistente, com uma setting para configurar o tempo ou desligar
+- 2FA no estilo "interim" para evitar perda de dados caso seja preciso digitar o código
+
+### Changed
+- Propriedade show-errors no <x-form> e show-error nos inputs
+- Adicionada a opção de abrir em nova janela ao CTA Button no editor
+
 ## [2.36.0] 2026-12-22
 
 ### Added

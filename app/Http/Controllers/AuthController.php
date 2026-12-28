@@ -34,17 +34,54 @@ class AuthController extends Controller
             }
         }
 
+        // if (Auth::attempt($credentials)) {
+        //     $user = Auth::user();
+
+        //     // 2FA check
+        //     if (setting('auth.2fa_enabled', false) && $user->hasTwoFactorEnabled()) {
+        //         Auth::logout();
+        //         session([
+        //             'mfa.user_id' => $user->id,
+        //             'mfa.started_at' => now(),
+        //         ]);
+        //         return redirect()->route('two-factor.challenge');
+        //     }
+
+        //     $request->session()->regenerate();
+
+        //     logAdmin("Login realizado com sucesso", "auth");
+
+        //     if ($request->filled('interim')) {
+        //         session(['2fa_grace_counted' => true]);
+        //         return view('auth.interim-success');
+        //     }
+
+        //     if ($user->role === 'subscriber') {
+        //         return redirect()->intended('/');
+        //     }
+
+        //     return redirect()->intended('/admin/dashboard');
+        // }
         if (Auth::attempt($credentials)) {
             $user = Auth::user();
 
             // 2FA check
             if (setting('auth.2fa_enabled', false) && $user->hasTwoFactorEnabled()) {
-                Auth::logout();
-                session([
-                    'mfa.user_id' => $user->id,
-                    'mfa.started_at' => now(),
-                ]);
-                return redirect()->route('two-factor.challenge');
+                // Checa se este dispositivo é confiável
+                $isTrusted = \App\Support\TrustedDeviceService::isDeviceTrusted($request, $user);
+
+                if (!$isTrusted) {
+                    Auth::logout();
+                    session([
+                        'mfa.user_id' => $user->id,
+                        'mfa.started_at' => now(),
+                        'mfa.is_interim' => $request->filled('interim'), // Guarda o contexto do interim
+                    ]);
+                    if ($request->filled('interim')) {
+                        return redirect()->route('two-factor.challenge', ['interim' => 1]);
+                    }
+                    return redirect()->route('two-factor.challenge');
+                }
             }
 
             $request->session()->regenerate();

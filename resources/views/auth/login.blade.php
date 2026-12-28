@@ -32,7 +32,7 @@
     <x-form
         method="POST"
         :action="route('login')"
-        :target="!request()->has('interim') ? '_top' : null"
+        :target="!request()->has('interim') ? '_top' : '_self'"
     >
         @if(request()->filled('interim'))
             <input type="hidden" name="interim" value="1">

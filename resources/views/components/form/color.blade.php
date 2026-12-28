@@ -1,9 +1,14 @@
+@aware([
+    'showErrors' => true
+])
+
 @props([
     'name',
     'label' => null,
     'value' => '#3b82f6',
     'required' => false,
     'help' => null,
+    'showError' => true
 ])
 
 @php
@@ -12,6 +17,7 @@
     $id = $attributes->get('id', str_replace(['[', ']', '.'], ['_', '', '_'], $name));
     $hasError = $errors->has($dotName);
     $currentValue = old($dotName, $value ?: '#3b82f6');
+    $shouldShowError = $showError ?? $showErrors;
 @endphp
 
 <div class="form-field">
@@ -41,9 +47,11 @@
         <small class="form-help">{{ $help }}</small>
     @endif
 
+    @if($shouldShowError)
     @error($dotName)
         <small class="form-error">{{ $message }}</small>
     @enderror
+    @endif
 </div>
 
 @once

@@ -1,3 +1,7 @@
+@aware([
+    'showErrors' => true
+])
+
 @props([
     'name',
     'label' => 'Senha',
@@ -6,7 +10,8 @@
     'minLength' => null,
     'minScore' => null,
     'help' => null,
-    'autocomplete' => null, // Nova prop
+    'autocomplete' => null,
+    'showError' => true
 ])
 
 @php
@@ -14,6 +19,7 @@
     $dotName = rtrim($dotName, '.');
     $id = $attributes->get('id', str_replace(['[', ']', '.'], ['_', '', '_'], $name));
     $hasError = $errors->has($dotName);
+    $shouldShowError = $showError ?? $showErrors;
 
     $confirmName = $name . '_confirmation';
     $confirmDotName = $dotName . '_confirmation';
@@ -76,9 +82,12 @@
             <small class="form-help">{{ $defaultHelp }}</small>
         @endif
 
+
+        @if($shouldShowError)
         @error($dotName)
             <small class="form-error">{{ $message }}</small>
         @enderror
+        @endif
     </div>
 
     @if($confirm)
@@ -112,9 +121,12 @@
                 </button>
             </div>
 
+
+            @if($shouldShowError)
             @error($confirmDotName)
                 <small class="form-error">{{ $message }}</small>
             @enderror
+            @endif
         </div>
     @endif
 </div>

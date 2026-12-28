@@ -1,3 +1,7 @@
+@aware([
+    'showErrors' => true
+])
+
 @props([
     'name',
     'label' => null,
@@ -10,6 +14,7 @@
     'insertPlaceholder' => 'Novo valor (Enter ou sair do campo para confirmar)',
     'required' => false,
     'help' => null,
+    'showError' => true
 ])
 
 @php
@@ -17,6 +22,7 @@
     $dotName = rtrim($dotName, '.');
     $id = $attributes->get('id', str_replace(['[', ']', '.'], ['_', '', '_'], $name));
     $hasError = $errors->has($dotName) || $errors->has($dotName . '.*');
+    $shouldShowError = $showError ?? $showErrors;
 
     $inputName = $multiple && !str_ends_with($name, '[]') ? $name . '[]' : $name;
 
@@ -103,6 +109,7 @@
         <small class="form-help">{{ $help }}</small>
     @endif
 
+    @if($shouldShowError)
     @error($dotName)
         <small class="form-error">{{ $message }}</small>
     @else
@@ -110,6 +117,7 @@
             <small class="form-error">{{ $message }}</small>
         @enderror
     @enderror
+    @endif
 </div>
 
 @once
