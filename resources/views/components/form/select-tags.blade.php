@@ -13,7 +13,8 @@
     'disabled' => false,
     'required' => false,
     'help' => null,
-    'showError' => true
+    'showError' => true,
+    'icon' => null
 ])
 
 @php
@@ -63,6 +64,9 @@
 >
     @if($label)
         <label for="{{ $id }}" class="form-label">
+            @if($icon)
+                <x-dynamic-component component="lucide-{{ $icon }}" class="lucid-icon" />
+            @endif
             {{ $label }}
             @if($required)
                 <span class="form-required">*</span>

@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.37.1] 2026-12-28
+
+### Added
+- Propriedade 'icon' adicionada aos inputs de <x-form>, dentro do <label>
+
 ## [2.37.0] 2026-12-28
 
 ### Added

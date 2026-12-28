@@ -12,7 +12,8 @@
     'disabled' => false,
     'required' => false,
     'help' => null,
-    'showError' => true
+    'showError' => true,
+    'icon' => null
 ])
 
 @php
@@ -27,6 +28,9 @@
 <div class="form-field">
     @if($label)
         <span class="form-label">
+            @if($icon)
+                <x-dynamic-component component="lucide-{{ $icon }}" class="lucid-icon" />
+            @endif
             {{ $label }}
             @if($required)
                 <span class="form-required">*</span>
