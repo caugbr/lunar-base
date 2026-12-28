@@ -14,6 +14,7 @@
             type="email"
             name="email"
             label="E-mail"
+            icon="mail"
             autocomplete="username"
             :value="old('email')"
             required

@@ -35,31 +35,10 @@
             label="Código do aplicativo"
             autocomplete="one-time-code"
             :show-error="false"
+            icon="smartphone"
             required
             autofocus
         />
-
-        {{-- <div class="form-group">
-            <label for="code">
-                <x-lucide-smartphone class="lucid-icon" /> Código do aplicativo
-            </label>
-            <input
-                type="text"
-                name="code"
-                id="code"
-                maxlength="6"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                required
-                autofocus
-                autocomplete="one-time-code"
-            >
-        </div> --}}
-
-        {{-- <button type="submit">
-            <x-lucide-arrow-right class="lucid-icon" />
-            Verificar
-        </button> --}}
 
         <x-form.button type="submit" icon="arrow-right" class="auth-submit-btn">
             Verificar
@@ -67,17 +46,16 @@
     </x-form>
 
     <div class="info">
-        Abra seu aplicativo autenticador e digite o código
+        Abra seu aplicativo autenticador e digite o código, ou...
     </div>
 
-    <form method="POST" action="{{ route('two-factor.send-email') }}" id="by-mail" target="_self">
+    <x-form method="POST" action="{{ route('two-factor.send-email') }}" id="by-mail" target="_self">
         @csrf
         @if(request()->filled('interim'))
             <input type="hidden" name="interim" value="1">
         @endif
-        <button type="submit">
-            <x-lucide-mail class="lucid-icon" />
+        <x-form.button type="submit" icon="mail">
             Enviar código por e-mail
-        </button>
-    </form>
+        </x-form.button>
+    </x-form>
 @endsection

@@ -14,6 +14,7 @@
             label="E-mail"
             autocomplete="username"
             :value="old('email', $email)"
+            icon="mail"
             required
             readonly
             style="opacity: 0.7; cursor: not-allowed;"
@@ -25,12 +26,13 @@
             name="password"
             label="Nova Senha"
             min-length="8"
+            icon="key-square"
             required
             autofocus
             confirm
         />
 
-        <x-form.button type="submit" icon="key" class="auth-submit-btn" style="margin-top: 16px;">
+        <x-form.button type="submit" icon="save" class="auth-submit-btn" style="margin-top: 16px;">
             Salvar Nova Senha
         </x-form.button>
     </x-form>

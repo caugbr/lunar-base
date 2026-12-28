@@ -44,6 +44,7 @@
             label="E-mail"
             autocomplete="username"
             :value="old('email')"
+            icon="mail"
             required
             autofocus
         />
@@ -52,6 +53,7 @@
             name="password"
             label="Senha"
             autocomplete="current-password"
+            icon="key-square"
             required
         />
 

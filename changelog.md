@@ -1,5 +1,10 @@
 # Changelog
 
+## [2.37.2] 2026-12-28
+
+### Fixed
+- Ícones nos campos das telas de autenticação restaurados
+
 ## [2.37.1] 2026-12-28
 
 ### Added
