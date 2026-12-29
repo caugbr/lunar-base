@@ -14,7 +14,7 @@ if (! function_exists('getSettingsDefinitions')) {
      */
     function getSettingsDefinitions($includeInjected = true): array
     {
-        $definitions   = config('settings.definitions', []);
+        $definitions   = config('core.settings.definitions', []);
         if (!$includeInjected) {
             return $definitions;
         }

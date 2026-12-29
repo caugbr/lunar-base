@@ -135,7 +135,7 @@ class AddonDependencyService
      */
     protected function checkProjectRequirements(): array
     {
-        $required = config('addons.required', []);
+        $required = config('core.addons.required', []);
         return $this->resolveDependencyList($required, 'projeto', 'Sistema');
     }
 

@@ -29,21 +29,21 @@ class UserController extends Controller
             ->paginate(setting('reading.pagination_max_items', 15))
             ->withQueryString(); // Mantém os filtros ativos ao navegar entre as páginas
 
-        $roles = config('rolesPermissions.roles', []);
+        $roles = config('core.rolesPermissions.roles', []);
 
         return view('admin.users.index', compact('users', 'roles'));
     }
 
     public function create()
     {
-        $roles = config('rolesPermissions.roles');
+        $roles = config('core.rolesPermissions.roles');
         return view('admin.users.create')->with('roles', $roles);
     }
 
     public function store(Request $request)
     {
         $allowMultiple = (bool) setting('auth.allow_multiple_roles', false);
-        $roles = config('rolesPermissions.roles', []);
+        $roles = config('core.rolesPermissions.roles', []);
         $validRoleKeys = array_keys($roles);
 
         $roleRules = $allowMultiple
@@ -95,7 +95,7 @@ class UserController extends Controller
     public function edit($id)
     {
         $user = User::findOrFail($id);
-        $roles = config('rolesPermissions.roles', []);
+        $roles = config('core.rolesPermissions.roles', []);
 
         return view('admin.users.edit', compact('user', 'roles'));
     }
@@ -104,7 +104,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $allowMultiple = (bool) setting('general.multiple_roles', false);
-        $validRoleKeys = array_keys(config('rolesPermissions.roles', []));
+        $validRoleKeys = array_keys(config('core.rolesPermissions.roles', []));
 
         $roleRules = $allowMultiple
             ? [

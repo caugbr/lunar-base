@@ -58,7 +58,7 @@ class ThemeController extends Controller
             return $theme;
         });
 
-        $tags = config('addons.tags.theme', []);
+        $tags = config('core.addons.tags.theme', []);
 
         return view('admin.themes.index', compact('themes', 'tags'));
     }

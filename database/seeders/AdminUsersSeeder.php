@@ -13,7 +13,7 @@ class AdminUsersSeeder extends Seeder
      */
     public function run(): void
     {
-        $users = config('defaultUsers', []);
+        $users = config('core.defaultUsers', []);
 
         foreach ($users as $usr) {
             User::firstOrCreate(

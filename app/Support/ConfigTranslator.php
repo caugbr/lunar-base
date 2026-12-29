@@ -7,11 +7,23 @@ class ConfigTranslator
     protected static array $originals = [];
 
     /**
-     * Aplica as traduções das regras definidas em config/translatable.php
+     * Retorna a lista unificada de regras (Core + Customizações do Cliente)
+     */
+    protected static function getRules(): array
+    {
+        $coreRules = config('core.translatable.rules', []);
+        $customRules = config('translatable.rules', []);
+
+        // Mescla e remove duplicados caso o cliente tenha repetido alguma regra do core
+        return array_values(array_unique(array_merge($coreRules, $customRules)));
+    }
+
+    /**
+     * Aplica as traduções das regras definidas em config/translatable.php e coreTranslatable.php
      */
     public static function apply(): void
     {
-        $rules = config('translatable.rules', []);
+        $rules = self::getRules();
 
         $groupedRules = [];
         foreach ($rules as $rule) {
@@ -40,11 +52,11 @@ class ConfigTranslator
     }
 
     /**
-     * Extrai termos do config/translatable.php e salva no JSON
+     * Extrai termos do config/coreTranslatable.php e config/translatable.php e salva no JSON
      */
     public static function exportJson(string $locale): array
     {
-        $rules = config('translatable.rules', []);
+        $rules = self::getRules();
         $collectedStrings = [];
 
         $groupedRules = [];

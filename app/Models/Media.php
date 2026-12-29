@@ -127,7 +127,7 @@ class Media extends Model
         $pathInfo = pathinfo($this->path);
 
         // Pega o formato padrão das configurações (ex: webp)
-        $format = strtolower(config('settings.media_formats', 'webp'));
+        $format = strtolower(config('core.settings.media_formats', 'webp'));
 
         $variantName = $pathInfo['filename'] . '_' . $suffix . '.' . $format;
         $variantPath = 'media/uploads/cache/' . $variantName;

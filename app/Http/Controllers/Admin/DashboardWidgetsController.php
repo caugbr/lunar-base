@@ -46,7 +46,7 @@ class DashboardWidgetsController extends Controller
         $posts = Post::where('status', 'published')->count();
         $activePlugins = Plugin::where('is_active', 1)->count();
         $activeTheme = Theme::where('is_active', 1)->value('name') ?? 'nenhum (padrão Lunar Base)';
-        $roles = config('rolesPermissions.roles');
+        $roles = config('core.rolesPermissions.roles');
         $users = [];
         foreach ($roles as $role => $info) {
             $users[$role] = [

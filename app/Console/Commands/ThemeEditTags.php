@@ -66,8 +66,8 @@ class ThemeEditTags extends Command
             $this->comment("Tags atuais: " . (empty($currentTags) ? 'Nenhuma' : implode(', ', $currentTags)));
             $this->info("==================================================");
 
-            // Monta as opções de categorias a partir do config('addons.tags.theme')
-            $themeTagsConfig = config('addons.tags.theme', []);
+            // Monta as opções de categorias a partir do config('core.addons.tags.theme')
+            $themeTagsConfig = config('core.addons.tags.theme', []);
             $choices = [];
             $slugMap = [];
 

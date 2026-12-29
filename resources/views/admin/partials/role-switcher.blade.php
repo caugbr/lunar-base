@@ -6,7 +6,7 @@
 
 @if($isMultiple && $user && count($userRoles) > 1)
     @php
-        $definedRoles = config('rolesPermissions.roles', []);
+        $definedRoles = config('core.rolesPermissions.roles', []);
         $activeRole = $user->activeRole();
 
         // Ordena da maior prioridade para a menor

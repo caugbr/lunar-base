@@ -11,7 +11,7 @@ class SettingController extends Controller
 {
     public function index()
     {
-        // $groups = config('settings.definitions', []);
+        // $groups = config('core.settings.definitions', []);
         $groups = getSettingsDefinitions();
 
         foreach ($groups as $groupKey => &$group) {
@@ -41,7 +41,7 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        // $definitions = config('settings.definitions', []);
+        // $definitions = config('core.settings.definitions', []);
         $definitions = getSettingsDefinitions();
         $originalValues = settingsAll();
 

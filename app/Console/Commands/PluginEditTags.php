@@ -66,8 +66,8 @@ class PluginEditTags extends Command
             $this->comment("Tags atuais: " . (empty($currentTags) ? 'Nenhuma' : implode(', ', $currentTags)));
             $this->info("==================================================");
 
-            // Monta as opções de categorias a partir do config('addons.tags.plugin')
-            $categoriesConfig = config('addons.tags.plugin', []);
+            // Monta as opções de categorias a partir do config('core.addons.tags.plugin')
+            $categoriesConfig = config('core.addons.tags.plugin', []);
             $choices = [];
             $slugMap = [];
 

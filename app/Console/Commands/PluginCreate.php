@@ -35,8 +35,8 @@ class PluginCreate extends Command
         $hasController = $this->confirm('Requer Controller e Rotas?', true);
         $hasViews      = $this->confirm('Requer Views?', true);
 
-        // Carrega as categorias do config('addons.tags.plugin')
-        $categoriesConfig = config('addons.tags.plugin', []);
+        // Carrega as categorias do config('core.addons.tags.plugin')
+        $categoriesConfig = config('core.addons.tags.plugin', []);
         $choices = [];
         $slugMap = [];
 

@@ -55,8 +55,8 @@ if (! function_exists('removeRole')) {
             return false;
         }
 
-        $roles = config('rolesPermissions.roles', []);
-        $permissionsByRole = config('rolesPermissions.permissionsByRole', []);
+        $roles = config('core.rolesPermissions.roles', []);
+        $permissionsByRole = config('core.rolesPermissions.permissionsByRole', []);
 
         unset($roles[$slug]);
         unset($permissionsByRole[$slug]);
@@ -89,7 +89,7 @@ if (! function_exists('addPermission')) {
         ]);
 
         // O Admin sempre recebe todas as permissões registradas
-        $adminPerms = config('rolesPermissions.permissionsByRole.admin', []);
+        $adminPerms = config('core.rolesPermissions.permissionsByRole.admin', []);
         if (! in_array($slug, $adminPerms, true)) {
             $adminPerms[] = $slug;
             config(['rolesPermissions.permissionsByRole.admin' => $adminPerms]);
@@ -133,7 +133,7 @@ if (! function_exists('assignPermissionsToRole')) {
     function assignPermissionsToRole(string $roleSlug, array|string $permissions): void
     {
         $permissions = (array) $permissions;
-        $current = config("rolesPermissions.permissionsByRole.{$roleSlug}", []);
+        $current = config("core.rolesPermissions.permissionsByRole.{$roleSlug}", []);
 
         $merged = array_unique(array_merge($current, $permissions));
 
@@ -162,7 +162,7 @@ if (! function_exists('revokePermissionsFromRole')) {
         }
 
         $permissions = (array) $permissions;
-        $current = config("rolesPermissions.permissionsByRole.{$roleSlug}", []);
+        $current = config("core.rolesPermissions.permissionsByRole.{$roleSlug}", []);
 
         $updated = array_diff($current, $permissions);
 
@@ -197,7 +197,7 @@ if (! function_exists('registerPermissionGate')) {
                 : (!empty($user->roles) ? (array) $user->roles : [$user->role]);
 
             foreach ($userRoles as $role) {
-                $rolePermissions = config("rolesPermissions.permissionsByRole.{$role}", []);
+                $rolePermissions = config("core.rolesPermissions.permissionsByRole.{$role}", []);
                 if (in_array($permission, $rolePermissions, true)) {
                     return true;
                 }
@@ -217,7 +217,7 @@ if (! function_exists('rolesBadgeStyles')) {
      */
     function rolesBadgeStyles(): string
     {
-        $roles = config('rolesPermissions.roles', []);
+        $roles = config('core.rolesPermissions.roles', []);
         $css = [];
 
         foreach ($roles as $slug => $data) {
@@ -265,7 +265,7 @@ if (! function_exists('rolesOptions')) {
     function rolesOptions(): array
     {
         $options = [];
-        foreach (config('rolesPermissions.roles', []) as $slug => $data) {
+        foreach (config('core.rolesPermissions.roles', []) as $slug => $data) {
             $options[$slug] = $data['name'] ?? ucfirst($slug);
         }
 

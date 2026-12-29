@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.38.0] 2026-12-28
+
+### Added
+- Suporte a scripts de atualização específicos por versão com hooks `before()` e `after()` para rotinas e transições automáticas.
+- Suporte à diretiva `@aware` e prop `showErrors` no componente `<x-form>`, permitindo silenciar erros inline nos campos de formulários que já possuem alertas no topo.
+
+### Changed
+- Arquivos essenciais do sistema foram movidos para `/config/core/`, garantindo que arquivos na raiz de `/config` sejam preservados e dedicados a customizações do cliente
+- Adicionamos o diretório app/Updates para arquivos de atualização específicos por versão
+- Modernização do `CoreUpdateService`, que agora gerencia a pasta `/config/core/` integralmente e suporta execução sequencial de scripts mesmo em saltos de versões
+- Interim Login compatível com 2FA - a reautenticação por inatividade agora suporta o desafio de duas etapas dentro do próprio modal/iframe, sem desviar para a página inicial e sem perder formulários não salvos
+- Tela de verificação de código 2FA adaptada para estender o layout base de autenticação, herdando estilos, ícones e efeito translúcido (blur)
+
+### Fixed
+- Atualização no `ConfigTranslator`. Corrigida a leitura de regras de tradução para mesclar automaticamente as regras do núcleo com as personalizadas do cliente.
+- Adicionadas mensagens de erro amigáveis em português ao digitar códigos 2FA com formato incorreto.
+
+## [2.38.0] 2026-12-28
+
+### Added
+- Adicionamos o diretório app/Updates para arquivos de atualização específicos por versão
+
+### Changed
+- Os arquivos do core em config mudaram agora para /config/core
+- O CoreUpdateService agora lê tudo da pasta /config/core em vez de ler uma lista de arquivos
+
 ## [2.37.2] 2026-12-28
 
 ### Fixed

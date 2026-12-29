@@ -30,31 +30,31 @@ return [
     | textos humanos que devem ser traduzidos em tempo de execução.
     */
     'rules' => [
-        // addons
-        'addons.tags.*.*.name',
-        'addons.tags.*.*.description',
+        // core.addons
+        'core.addons.tags.*.*.name',
+        'core.addons.tags.*.*.description',
 
-        // admin
+        // admin (continua na raiz)
         'admin.menu.*.title',
         'admin.menu.*.items.label',
         'admin.dashboard.title',
         'admin.dashboard.subtitle',
         'admin.dashboard.cardTitle',
 
-        // rolesPermissions
-        'rolesPermissions.roles.*.name',
-        'rolesPermissions.roles.*.description',
-        'rolesPermissions.permissionGroups.*.*',
+        // core.rolesPermissions
+        'core.rolesPermissions.roles.*.name',
+        'core.rolesPermissions.roles.*.description',
+        'core.rolesPermissions.permissionGroups.*.*',
 
-        // settings
-        'settings.definitions.*.tab',
-        'settings.definitions.*.title',
-        'settings.definitions.*.description',
-        'settings.definitions.*.fields.*.label',
-        'settings.definitions.*.fields.*.description',
-        'settings.definitions.*.fields.*.options.*',
+        // core.settings
+        'core.settings.definitions.*.tab',
+        'core.settings.definitions.*.title',
+        'core.settings.definitions.*.description',
+        'core.settings.definitions.*.fields.*.label',
+        'core.settings.definitions.*.fields.*.description',
+        'core.settings.definitions.*.fields.*.options.*',
 
-        // site
+        // site (continua na raiz)
         'site.mainMenu.*.label',
         'site.loginFooterText',
     ],

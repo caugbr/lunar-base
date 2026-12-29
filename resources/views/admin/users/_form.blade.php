@@ -2,7 +2,7 @@
     $user = $user ?? new \App\Models\User();
     $isEdit = $user->exists;
 
-    $roleOptions = collect($roles ?? config('rolesPermissions.roles', []))->mapWithKeys(function ($roleData, $roleKey) {
+    $roleOptions = collect($roles ?? config('core.rolesPermissions.roles', []))->mapWithKeys(function ($roleData, $roleKey) {
         return [$roleKey => $roleData['name'] ?? ucfirst($roleKey)];
     })->all();
 @endphp

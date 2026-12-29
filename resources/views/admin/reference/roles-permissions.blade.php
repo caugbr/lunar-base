@@ -13,7 +13,7 @@
         </h2>
     </div>
     @php
-        $config = config('rolesPermissions');
+        $config = config('core.rolesPermissions');
         $roles = $config['roles'] ?? [];
         $permissionsByRole = $config['permissionsByRole'] ?? [];
         $permissionGroups = $config['permissionGroups'] ?? [];

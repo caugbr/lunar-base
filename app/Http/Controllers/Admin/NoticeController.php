@@ -67,7 +67,7 @@ class NoticeController extends Controller
             ->filter(fn (string $item) => $item !== '');
 
         if ($targetType === 'roles') {
-            $validRoles = array_keys(config('rolesPermissions.roles', []));
+            $validRoles = array_keys(config('core.rolesPermissions.roles', []));
 
             $values = $cleaned
                 ->filter(fn (string $role) => in_array($role, $validRoles, true))

@@ -1,5 +1,94 @@
 <?php
 
+/**
+ * =============================================================================
+ * LUNAR BASE - CORE UPDATE SERVICE
+ * =============================================================================
+ *
+ * Gerenciador autônomo de atualizações do núcleo da plataforma via GitHub Releases.
+ *
+ * Este serviço é responsável por baixar, verificar, extrair e aplicar novas versões
+ * do sistema de forma segura, garantindo a integridade dos dados locais, a migração
+ * de esquemas de banco e a execução de rotinas de transição entre versões.
+ *
+ * -----------------------------------------------------------------------------
+ * FLUXO COMPLETO DO CICLO DE VIDA DE ATUALIZAÇÃO:
+ * -----------------------------------------------------------------------------
+ * 1. CHECAGEM E DOWNLOAD:
+ *    - Consulta a API do GitHub Releases identificando a versão mais recente.
+ *    - Baixa o pacote compactado (ZIP) e extrai em diretório temporário (`storage/app/temp`).
+ *
+ * 2. DESCOBERTA DE SCRIPTS DE TRANSIÇÃO (`app/Updates/`):
+ *    - Analisa os scripts contidos no pacote baixado em `app/Updates/`.
+ *    - Filtra as versões estritamente superiores à versão instalada e inferiores/iguais à alvo.
+ *    - Ordena os scripts cronologicamente via `version_compare` para garantir suporte
+ *      perfeito a saltos de versão (ex: atualizar da v2.20 direto para a v2.38).
+ *
+ * 3. GANCHO 'BEFORE' (Pré-instalação):
+ *    - Executa o método `before()` de cada script pendente em ordem crescente.
+ *    - Ocorre ANTES de qualquer arquivo em disco ser alterado.
+ *
+ * 4. BACKUP PREVENTIVO:
+ *    - Realiza cópia de segurança do banco SQLite local (`database/database.sqlite`), se existir.
+ *
+ * 5. ATUALIZAÇÃO DO CORE (Substituição Estrutural):
+ *    - Esvazia e substitui integralmente as pastas vitais: `app`, `routes`, `resources`,
+ *      `database` e `lang`.
+ *    - Restaura o banco SQLite após a sincronização da pasta `database`.
+ *
+ * 6. POLÍTICA DE CONFIGURAÇÕES (`/config` vs `/config/core`):
+ *    - `config/core/`: Pertence 100% ao núcleo da plataforma. A pasta inteira é deletada
+ *      e recriada com os arquivos novos da release a cada atualização.
+ *    - `config/*` (raiz): Contém configurações do projeto e do Laravel (ex: `app.php`,
+ *      `site.php`, `database.php`). Arquivos nesta raiz NUNCA são sobrescritos se já
+ *      existirem na instalação local, preservando as edições e customizações do cliente.
+ *
+ * 7. SINCRONIZAÇÃO AUXILIAR:
+ *    - Atualiza arquivos do Bootstrap (`providers.php`, `app.php`), utilitários da raiz
+ *      (`VERSION`, `CHANGELOG.md`, etc.) e ativos públicos em `public/` (sem afetar uploads).
+ *
+ * 8. DEPENDÊNCIAS DO COMPOSER:
+ *    - Compara o hash do `composer.lock`. Se houver alterações, dispara a instalação
+ *      automática de pacotes sem dependências de desenvolvimento (`composer install --no-dev`).
+ *
+ * 9. BANCO DE DADOS:
+ *    - Executa as migrações estruturais do Laravel (`migrate --force`).
+ *
+ * 10. GANCHO 'AFTER' (Pós-instalação):
+ *     - Executa o método `after()` de cada script pendente em ordem crescente.
+ *     - Ocorre com o código novo no lugar, dependências instaladas e banco migrado.
+ *     - Ideal para: faxinas de arquivos obsoletos, reestruturação de tabelas e conversões.
+ *
+ * 11. FINALIZAÇÃO E LIMPEZA:
+ *     - Limpa todos os caches (`optimize:clear`), recria symlink do storage se necessário
+ *       e esvazia os diretórios temporários de download.
+ *
+ * -----------------------------------------------------------------------------
+ * PADRÃO DE SCRIPTS VERSIONADOS (`app/Updates/`):
+ * -----------------------------------------------------------------------------
+ * Para versões que demandam ações programáticas de transição, deve ser criado um
+ * arquivo na pasta `app/Updates/` seguindo a convenção de nome:
+ *
+ *   `Update_X.Y.Z.php`  (ex: `Update_2.38.0.php`)
+ *
+ * O arquivo deve retornar uma instância de CLASSE ANÔNIMA com métodos públicos opcionais:
+ *
+ *   return new class {
+ *       public function before(): void {
+ *           // Executado antes da substituição de arquivos (validações, backups adicionais)
+ *       }
+ *
+ *       public function after(): void {
+ *           // Executado após banco e código novos (remoção de arquivos órfãos, mutação de dados)
+ *       }
+ *   };
+ *
+ * - Idempotência: Todas as rotinas dentro desses scripts devem ser desenhadas para
+ *   serem seguras caso executadas mais de uma vez (usando verificações como `File::exists`).
+ * - Versões sem rotinas específicas: Não exigem a criação do arquivo em `app/Updates/`.
+ * =============================================================================
+ */
+
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
@@ -9,6 +98,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Str;
 use ZipArchive;
 use Exception;
+use Throwable;
 
 class CoreUpdateService
 {
@@ -16,23 +106,6 @@ class CoreUpdateService
      * Repositório oficial do GitHub para verificação e download de releases.
      */
     protected string $repo;
-
-    /**
-     * Arquivos em /config que pertencem estritamente ao Core da aplicação.
-     * Estes arquivos DEVEM ser sobrescritos a cada release para que o sistema
-     * receba novos esquemas, metadados e regras de segurança.
-     *
-     * Todos os outros arquivos de /config (ex: site.php, scripts.php, app.php)
-     * serão preservados se já existirem na instalação local.
-     */
-    protected array $coreConfigFiles = [
-        'settings.php',
-        'rolesPermissions.php',
-        'addons.php',
-        'coreTranslatable.php',
-        'tutorials.php',
-        'defaultUsers.php',
-    ];
 
     public function __construct()
     {
@@ -182,11 +255,9 @@ class CoreUpdateService
     {
         $escapedVersion = preg_quote($version, '/');
 
-        // Regex que captura desde '## [versao]' até o próximo '## [' ou fim do arquivo
         $pattern = "/##\s*\[" . $escapedVersion . "\].*?(?=(?:\R##\s*\[|\z))/s";
 
         if (preg_match($pattern, $markdown, $matches)) {
-            // Remove a linha do título '## [versao] Data' para não duplicar na view
             $cleanContent = preg_replace('/^##\s*\[.*?\].*?\R+/m', '', trim($matches[0]));
             return trim($cleanContent);
         }
@@ -257,6 +328,53 @@ class CoreUpdateService
     }
 
     /**
+     * Localiza, filtra e instancia em ordem cronológica os scripts de atualização pendentes.
+     *
+     * @param string $sourcePath Caminho dos arquivos descompactados da release
+     * @param string $currentVersion Versão instalada atualmente
+     * @param string $targetVersion Versão alvo da release
+     * @return array<string, object>
+     */
+    protected function getPendingUpdateScripts(string $sourcePath, string $currentVersion, string $targetVersion): array
+    {
+        $updatesDir = $sourcePath . '/app/Updates';
+        if (!File::isDirectory($updatesDir)) {
+            return [];
+        }
+
+        $scripts = [];
+
+        foreach (File::files($updatesDir) as $file) {
+            // Extrai a versão numérica do nome do arquivo (ex: Update_2.38.0.php ou 2.38.0.php)
+            if (preg_match('/(\d+\.\d+\.\d+)/', $file->getFilename(), $matches)) {
+                $version = $matches[1];
+
+                // Filtra apenas versões estritamente superiores à instalada e até a versão alvo
+                if (version_compare($version, $currentVersion, '>') && version_compare($version, $targetVersion, '<=')) {
+                    $scripts[$version] = $file->getPathname();
+                }
+            }
+        }
+
+        // Ordena as versões em ordem crescente (ex: 2.21.0 -> 2.22.0 -> 2.38.0)
+        uksort($scripts, 'version_compare');
+
+        $instances = [];
+        foreach ($scripts as $version => $path) {
+            try {
+                $instance = require $path;
+                if (is_object($instance)) {
+                    $instances[$version] = $instance;
+                }
+            } catch (Throwable $e) {
+                logger()->error("Erro ao carregar script de atualização v{$version}: " . $e->getMessage());
+            }
+        }
+
+        return $instances;
+    }
+
+    /**
      * Aplica a atualização do Core baixando e substituindo os arquivos de forma segura.
      *
      * @return bool
@@ -269,6 +387,9 @@ class CoreUpdateService
         if (!$info['has_update'] || empty($info['download_url'])) {
             throw new Exception("Nenhuma atualização disponível.");
         }
+
+        $currentVersion = appVersion();
+        $targetVersion  = $info['latest_version'];
 
         $tempZip     = storage_path('app/temp/core_update.zip');
         $tempExtract = storage_path('app/temp/core_extracted');
@@ -298,13 +419,23 @@ class CoreUpdateService
             $zip->close();
 
             // Normaliza a subpasta interna criada automaticamente pelo GitHub
-            $subDirs = File::directories($tempExtract);
-            // $sourcePath = count($subDirs) === 1 ? $subDirs[0] : $tempExtract;
             $sourcePath = $tempExtract;
             foreach (File::directories($tempExtract) as $dir) {
                 if (File::exists($dir . '/composer.json')) {
                     $sourcePath = $dir;
                     break;
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // CICLO DE VIDA: Descobre os scripts pendentes e roda os hooks BEFORE
+            // -----------------------------------------------------------------
+            $pendingUpdates = $this->getPendingUpdateScripts($sourcePath, $currentVersion, $targetVersion);
+
+            foreach ($pendingUpdates as $ver => $updateObj) {
+                if (method_exists($updateObj, 'before')) {
+                    logger()->info("[Update v{$ver}] Executando rotina 'before'...");
+                    $updateObj->before();
                 }
             }
 
@@ -315,7 +446,7 @@ class CoreUpdateService
                 File::copy($sqliteFile, $sqliteBackup);
             }
 
-            // Atualiza as pastas de código do Core esvaziando antes (incluindo 'lang')
+            // Atualiza as pastas estruturais de código do Core esvaziando antes
             $coreFoldersToReplace = ['app', 'routes', 'resources', 'database', 'lang'];
             foreach ($coreFoldersToReplace as $folder) {
                 $src  = $sourcePath . '/' . $folder;
@@ -333,21 +464,18 @@ class CoreUpdateService
                 File::delete($sqliteBackup);
             }
 
-            // Atualiza a pasta CONFIG de forma seletiva
+            // 1. Atualiza a pasta CONFIG DO CORE (config/core)
+            if (File::exists($sourcePath . '/config/core')) {
+                $targetCoreConfig = base_path('config/core');
+                File::deleteDirectory($targetCoreConfig);
+                File::copyDirectory($sourcePath . '/config/core', $targetCoreConfig);
+            }
+
+            // 2. Arquivos de config da raiz do projeto (app.php, database.php, site.php, pontes...)
+            // Só são copiados da release se NÃO existirem localmente na instalação do cliente
             if (File::exists($sourcePath . '/config')) {
-                $configFiles = File::files($sourcePath . '/config');
-
-                foreach ($configFiles as $file) {
-                    $fileName   = $file->getFilename();
-                    $targetFile = base_path("config/{$fileName}");
-
-                    // Arquivos essenciais do Core são sempre sobrescritos com a versão da release
-                    if (in_array($fileName, $this->coreConfigFiles)) {
-                        File::copy($file->getPathname(), $targetFile);
-                        continue;
-                    }
-
-                    // Arquivos do projeto ou do Laravel só são copiados se não existirem localmente
+                foreach (File::files($sourcePath . '/config') as $file) {
+                    $targetFile = base_path('config/' . $file->getFilename());
                     if (!File::exists($targetFile)) {
                         File::copy($file->getPathname(), $targetFile);
                     }
@@ -355,7 +483,6 @@ class CoreUpdateService
             }
 
             // Atualiza arquivos essenciais do Bootstrap (providers.php e app.php)
-            // Preserva a pasta bootstrap/cache e suas permissões
             $bootstrapFiles = ['providers.php', 'app.php'];
             foreach ($bootstrapFiles as $bFile) {
                 $sourceBFile = $sourcePath . '/bootstrap/' . $bFile;
@@ -421,12 +548,10 @@ class CoreUpdateService
                         if (File::exists($useComposerScript)) {
                             exec("bash \"" . $useComposerScript . "\" install --no-dev 2>&1", $output, $returnCode);
                         } else {
-                            // Fallback caso o script usecomposer.sh não exista no Linux
                             exec("composer install --no-dev 2>&1", $output, $returnCode);
                         }
                     }
 
-                    // Se a execução retornou código de erro diferente de 0
                     if ($returnCode !== 0) {
                         $errorOutput = implode("\n", $output);
                         logger()->error("Falha ao executar composer install. Código: {$returnCode}. Saída:\n{$errorOutput}");
@@ -438,8 +563,20 @@ class CoreUpdateService
                 }
             }
 
-            // Roda migrações do banco e limpa os caches do Laravel
+            // Roda migrações do banco
             Artisan::call('migrate', ['--force' => true]);
+
+            // -----------------------------------------------------------------
+            // CICLO DE VIDA: Roda os hooks AFTER (com código novo e banco prontos)
+            // -----------------------------------------------------------------
+            foreach ($pendingUpdates as $ver => $updateObj) {
+                if (method_exists($updateObj, 'after')) {
+                    logger()->info("[Update v{$ver}] Executando rotina 'after'...");
+                    $updateObj->after();
+                }
+            }
+
+            // Limpa os caches do Laravel e otimiza
             Artisan::call('optimize:clear');
 
             // Garante que o link simbólico do storage continue ativo

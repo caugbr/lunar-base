@@ -31,8 +31,8 @@ class ThemeCreate extends Command
         $description = $this->argument('description') ?? "Um tema customizado para Lunar Base.";
         $this->info("Iniciando setup para o tema '{$studlyName}'...");
 
-        // Carrega as tags/categorias de temas do config('addons.tags.theme')
-        $themeTagsConfig = config('addons.tags.theme', []);
+        // Carrega as tags/categorias de temas do config('core.addons.tags.theme')
+        $themeTagsConfig = config('core.addons.tags.theme', []);
         $choices = [];
         $slugMap = [];
 

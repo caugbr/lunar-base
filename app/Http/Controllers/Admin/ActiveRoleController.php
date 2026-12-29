@@ -30,7 +30,7 @@ class ActiveRoleController extends Controller
 
         $redirectTo = applyFilters('active_role_redirect', $defaultUrl, $targetRole, $user);
 
-        $roleName = config("rolesPermissions.roles.{$targetRole}.name", ucfirst($targetRole));
+        $roleName = config("core.rolesPermissions.roles.{$targetRole}.name", ucfirst($targetRole));
 
         return redirect($redirectTo)->with('success', "Perfil ativo alterado para: {$roleName}.");
     }

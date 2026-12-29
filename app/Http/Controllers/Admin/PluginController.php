@@ -51,7 +51,7 @@ class PluginController extends Controller
             return $plugin;
         });
 
-        $tags = config('addons.tags.plugin', []);
+        $tags = config('core.addons.tags.plugin', []);
 
         return view('admin.plugins.index', compact('plugins', 'tags'));
     }

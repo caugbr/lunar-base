@@ -130,7 +130,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     // public function getPermissionsAttribute(): array
     // {
-    //     $config = config('rolesPermissions');
+    //     $config = config('core.rolesPermissions');
 
     //     if ($this->hasRole('admin')) {
     //         return array_keys(array_merge(...array_values($config['permissionGroups'] ?? [])));
@@ -159,7 +159,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return $userRoles[0];
         }
 
-        $definedRoles = config('rolesPermissions.roles', []);
+        $definedRoles = config('core.rolesPermissions.roles', []);
 
         usort($userRoles, function (string $a, string $b) use ($definedRoles) {
             $prioA = (int) ($definedRoles[$a]['priority'] ?? 30);
@@ -243,7 +243,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return [];
         }
 
-        $config = config('rolesPermissions');
+        $config = config('core.rolesPermissions');
 
         if ($activeRole === 'admin') {
             return array_keys(array_merge(...array_values($config['permissionGroups'] ?? [])));
@@ -304,7 +304,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getRoleNames(): array
     {
-        $definedRoles = config('rolesPermissions.roles', []);
+        $definedRoles = config('core.rolesPermissions.roles', []);
 
         return array_map(function (string $slug) use ($definedRoles) {
             return $definedRoles[$slug]['name'] ?? ucfirst($slug);
@@ -334,7 +334,7 @@ class User extends Authenticatable implements MustVerifyEmail
             return $query->whereRaw('1 = 0');
         }
 
-        $permissionsByRole = config('rolesPermissions.permissionsByRole', []);
+        $permissionsByRole = config('core.rolesPermissions.permissionsByRole', []);
         $matchingRoles = ['admin']; // Admin sempre possui todas as permissões
 
         foreach ($permissionsByRole as $role => $rolePermissions) {
